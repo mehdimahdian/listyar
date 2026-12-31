@@ -15,10 +15,10 @@ namespace ListYar.App;
 public sealed class ListsPage : IPage
 {
     private readonly MainWindow _main;
-    private readonly ListBox _months = new() { BorderThickness = new(0), DisplayMemberPath = "Display" };
+    private readonly ListBox _months = new() { BorderThickness = new(0), Background = System.Windows.Media.Brushes.Transparent, HorizontalContentAlignment = HorizontalAlignment.Stretch, ItemTemplate = (DataTemplate)Ui.Res("Month"), ItemContainerStyle = (Style)Ui.Res("MonthItem") };
     private readonly DataGrid _grid;
     private readonly TextBlock _title = Ui.Text("", "H1"), _sub = Ui.Text("");
-    private readonly UniformGrid _totals = new() { Columns = 4, Margin = new(0, 10, 0, 0) };
+    private readonly Grid _totals = new() { Margin = new(0, 12, 0, 0) };
     private readonly Button _check;
     private readonly StackPanel _empty;
     private readonly Stack<List<ListEntry>> _undo = new();
@@ -28,7 +28,7 @@ public sealed class ListsPage : IPage
     private bool _loading;
 
     public UIElement View { get; }
-    public string Status => "همه چیز خودکار ذخیره می‌شود.   Insert افزودن نفر  •  Ctrl+D ماه بعد  •  F9 بررسی  •  F7 چاپ  •  Ctrl+E ساخت فایل بیمه";
+    public string Status => !App.KeyHints ? "همه چیز خودکار ذخیره می‌شود." : "همه چیز خودکار ذخیره می‌شود.   Insert افزودن نفر  •  Ctrl+D ماه بعد  •  F9 بررسی  •  F7 چاپ  •  Ctrl+E ساخت فایل بیمه";
     private Workshop W => _main.Workshop!;
 
     public ListsPage(MainWindow main)
@@ -39,17 +39,20 @@ public sealed class ListsPage : IPage
         var bar = Ui.Wrap(Ui.Button("افزودن نفر", AddPeople, "\uE8FA", "Insert", true), Ui.Button("ساختن ماه بعد", NextMonth, "\uE8C8", "Ctrl+D"), _check,
             Ui.Button("چاپ", Print, "\uE749", "F7"), Ui.Button("ساخت فایل بیمه", Export, "\uE74E", "Ctrl+E"));
         bar.Margin = new(0, 12, 0, 2);
-        _empty = Ui.Stack(Ui.Text("این لیست هنوز خالی است", "H2"), Ui.Text("کلید Insert را بزنید و نام یا شمارهٔ بیمهٔ افراد را جستجو کنید؛ اگر کسی ثبت نشده، همان‌جا با F3 ثبتش کنید.").Margin(0, 6, 0, 0));
+        var art = Ui.Tile("\uE8FA", "teal", 84, true); art.HorizontalAlignment = HorizontalAlignment.Center; art.Margin = new(0, 0, 0, 14);
+        var first = Ui.Button("افزودن نفر", AddPeople, "\uE8FA", "Insert", true); first.HorizontalAlignment = HorizontalAlignment.Center; first.Margin = new(0, 14, 0, 0);
+        _empty = Ui.Stack(art, Ui.Text("این لیست هنوز خالی است", "H2"), Ui.Text("نام یا شمارهٔ بیمهٔ افراد را جستجو کنید؛ اگر کسی ثبت نشده، همان‌جا ثبتش کنید.").Margin(0, 6, 0, 0), first);
+        ((FrameworkElement)_empty.Children[1]).HorizontalAlignment = HorizontalAlignment.Center;
         _empty.HorizontalAlignment = HorizontalAlignment.Center; _empty.VerticalAlignment = VerticalAlignment.Center;
 
         var sheet = new Grid(); sheet.Children.Add(_grid); sheet.Children.Add(_empty);
         var right = new DockPanel();
-        var top = Ui.Stack(_title, _sub, bar);
+        var top = Ui.Stack(Ui.Head("\uE787", "blue", _title, _sub, 46), bar);
         DockPanel.SetDock(top, Dock.Top); right.Children.Add(top);
         DockPanel.SetDock(_totals, Dock.Bottom); right.Children.Add(_totals);
         right.Children.Add(sheet);
 
-        var left = new DockPanel { Width = 180, Margin = new(0, 0, 14, 0) };
+        var left = new DockPanel { Width = 162, Margin = new(0, 0, 16, 0) };
         var add = Ui.Button("لیست جدید", NewList, "\uE710", "Ctrl+N"); add.HorizontalAlignment = HorizontalAlignment.Stretch; add.Margin = new(0, 0, 0, 8);
         DockPanel.SetDock(add, Dock.Top); left.Children.Add(add); left.Children.Add(_months);
         var all = new DockPanel(); all.Children.Add(left); all.Children.Add(right);
@@ -98,13 +101,13 @@ public sealed class ListsPage : IPage
             var b = new Binding(path) { Mode = edit ? BindingMode.TwoWay : BindingMode.OneWay, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus };
             if (number) b.Converter = NumberConverter.Instance;
             var c = new DataGridTextColumn { Header = title, Binding = b, Width = width, IsReadOnly = !edit, SortMemberPath = path };
-            c.ElementStyle = Ui.CellText(!edit);
+            c.ElementStyle = path is "Insurable" or "WorkerPremium" ? Ui.CellText("green", true) : path == "Days" ? Ui.CellText("blue", true) : Ui.CellText();
             g.Columns.Add(c);
         }
-        Col("ردیف", "Row", 48); Col("نام", "Person.FullName", 165); Col("شماره بیمه", "Person.InsuranceNo", 96);
-        Col("روز", "Days", 52, true, true); Col("دستمزد روزانه", "DailyWage", 112, true, true); Col("دستمزد ماهانه", "MonthlyWage", 122, true, true);
-        Col("مزایای مستمر", "Benefits", 112, true, true); Col("مزایای غیرمستمر", "IrregularBenefits", 118, true, true); Col("غیرمشمول", "NonInsurable", 104, true, true);
-        Col("جمع مشمول", "Insurable", 122, true); Col("سهم بیمه‌شده", "WorkerPremium", 108, true);
+        Col("ردیف", "Row", 48); g.Columns.Add(Ui.PersonColumn("نام", "Person.FullName", 166)); Col("شماره بیمه", "Person.InsuranceNo", 86);
+        Col("روز", "Days", 46, true, true); Col("دستمزد روزانه", "DailyWage", 98, true, true); Col("دستمزد ماهانه", "MonthlyWage", 108, true, true);
+        Col("مزایای مستمر", "Benefits", 102, true, true); Col("مزایای غیرمستمر", "IrregularBenefits", 118, true, true); Col("غیرمشمول", "NonInsurable", 86, true, true);
+        Col("جمع مشمول", "Insurable", 112, true); Col("سهم بیمه‌شده", "WorkerPremium", 108, true);
         Col("شروع به کار", "StartText", 98, false, true); Col("ترک کار", "EndText", 98, false, true); Col("کد شغل", "JobCode", 78, false, true); Col("شرح شغل", "JobTitle", 150, false, true);
 
         g.PreparingCellForEdit += (_, e) => { if (e.EditingElement is TextBox t && e.EditingEventArgs is not TextCompositionEventArgs) t.SelectAll(); };
@@ -114,7 +117,7 @@ public sealed class ListsPage : IPage
             e.Handled = true;
             Step();
         };
-        return g;
+        return Ui.Table(g);
     }
 
     /// <summary>Enter walks through the cells that need typing, row after row.</summary>
@@ -212,27 +215,52 @@ public sealed class ListsPage : IPage
     private void Totals()
     {
         _empty.Visibility = _list is not null && _entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        _totals.Children.Clear();
+        _totals.Children.Clear(); _totals.ColumnDefinitions.Clear(); _totals.RowDefinitions.Clear();
         if (_list is null)
         {
-            _title.Text = "هنوز لیستی ندارید"; _sub.Text = "با Ctrl+N اولین لیست ماهانهٔ این کارگاه را بسازید."; _issues = [];
+            _title.Text = "هنوز لیستی ندارید"; _sub.Text = "با دکمهٔ «لیست جدید» اولین لیست ماهانهٔ این کارگاه را بسازید."; _issues = [];
             return;
         }
         var t = ListTotals.Of(W, _list, _entries);
         _title.Text = Reports.Fa($"{_list.MonthName} {_list.Year}"); _sub.Text = Reports.Fa($"لیست {_list.ListNo} - {_list.Description}");
-        (string, long)[] items = [("نفرات", t.People), ("روز", t.Days), ("جمع مشمول", t.Insurable), ("سهم بیمه‌شده", t.WorkerPremium), ("سهم کارفرما", t.EmployerPremium), ("بیمه بیکاری", t.UnemploymentPremium),
-            .. t.HardJobPremium > 0 ? [("سخت و زیان‌آور", t.HardJobPremium)] : Array.Empty<(string, long)>(), ("قابل پرداخت (ریال)", t.Payable)];
-        foreach (var (label, value) in items)
+        _totals.ColumnDefinitions.Add(new() { Width = new(1.35, GridUnitType.Star) });
+        for (var i = 0; i < 3; i++) _totals.ColumnDefinitions.Add(new());
+        _totals.RowDefinitions.Add(new()); _totals.RowDefinitions.Add(new());
+
+        // Amounts reach many digits: a clipped total would look like a smaller, valid one, so shrink instead.
+        static Viewbox Fit(TextBlock text) => new() { StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = text };
+        (string Label, string Value, string Glyph, string Hue)[] items =
+        [
+            ("نفر / روز", $"{t.People:#,##0} / {t.Days:#,##0}", "\uE716", "teal"), ("جمع مشمول", $"{t.Insurable:#,##0}", "\uE8EF", "purple"), ("سهم بیمه‌شده", $"{t.WorkerPremium:#,##0}", "\uE77B", "amber"),
+            ("سهم کارفرما", $"{t.EmployerPremium:#,##0}", "\uE731", "blue"), ("بیمه بیکاری", $"{t.UnemploymentPremium:#,##0}", "\uE95E", "green"), ("سخت و زیان‌آور", $"{t.HardJobPremium:#,##0}", "\uE7BA", "orange")
+        ];
+        for (var i = 0; i < items.Length; i++)
         {
-            // Amounts reach many digits: a clipped total would look like a smaller, valid one, so shrink instead.
-            var amount = new Viewbox { StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(8, 0, 0, 0), Child = new TextBlock { Text = value.ToString("#,##0"), FontWeight = FontWeights.SemiBold, FontSize = 15 } };
-            var line = new DockPanel(); line.Children.Add(new TextBlock { Text = label, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }); line.Children.Add(amount);
-            var card = new Border { Margin = new(0, 0, 6, 6), Child = line }.Style("Card");
-            card.Padding = new(10, 8, 10, 8);
-            _totals.Children.Add(card);
+            var (label, value, glyph, tint) = items[i];
+            var line = Ui.Head(glyph, tint, Ui.Text(label), Fit(new TextBlock { Text = value, FontWeight = FontWeights.Bold, FontSize = 16 }), 34);
+            ((TextBlock)((StackPanel)line.Children[1]).Children[0]).FontSize = 12; ((FrameworkElement)line.Children[0]).Margin = new(0, 0, 10, 0);
+            var card = new Border { Margin = new(8, i < 3 ? 0 : 8, 0, 0), Child = line }.Style("Card");
+            card.Padding = new(10, 6, 10, 6);
+            Grid.SetColumn(card, i % 3 + 1); Grid.SetRow(card, i / 3); _totals.Children.Add(card);
         }
+
+        // The amount to pay, and a bar showing who pays which part of it.
+        var bar = new Grid { Height = 10, Margin = new(0, 10, 0, 0) };
+        foreach (var (part, colour) in new[] { (t.WorkerPremium, 0xF7CF6B), (t.EmployerPremium, 0x8CC4F2), (t.UnemploymentPremium, 0x7BDB9A), (t.HardJobPremium, 0xFDAF7B) })
+        {
+            if (part <= 0) continue;
+            var piece = new Border { Background = new System.Windows.Media.SolidColorBrush(Palette.Rgb(colour)), CornerRadius = new(3), Margin = new(0, 0, 2, 0) };
+            Grid.SetColumn(piece, bar.ColumnDefinitions.Count); bar.ColumnDefinitions.Add(new() { Width = new(part, GridUnitType.Star) }); bar.Children.Add(piece);
+        }
+        TextBlock White(string s, double size) => new TextBlock { Text = s, FontSize = size, FontWeight = FontWeights.Bold }.Paint(TextBlock.ForegroundProperty, "OnSolid");
+        var body = Ui.Stack(White("قابل پرداخت (ریال)", 13), Fit(White($"{t.Payable:#,##0}", 27)), bar); body.VerticalAlignment = VerticalAlignment.Center;
+        var pay = new Border { CornerRadius = new(12), Padding = new(18, 8, 18, 10), Child = body }.Paint(Border.BackgroundProperty, "Hero");
+        Grid.SetRowSpan(pay, 2); _totals.Children.Add(pay);
         _issues = Validation.Check(W, _list, _entries, App.Db.ExportOptions, long.TryParse(App.Db.Setting("minwage"), out var m) ? m : 0);
         var errors = _issues.Count(i => i.IsError);
+        var (mark, hue) = errors > 0 ? ("\uE783", "red") : _issues.Count > 0 ? ("\uE7BA", "amber") : ("\uE73E", "green");
+        var icon = (TextBlock)((StackPanel)_check.Content).Children[0]; icon.Text = mark; icon.Paint(TextBlock.ForegroundProperty, hue + ".Strong");
+        _check.SetResourceReference(Control.BackgroundProperty, hue + ".Soft"); _check.SetResourceReference(Control.ForegroundProperty, hue + ".Strong");
         ((TextBlock)((StackPanel)_check.Content).Children[1]).Text = _entries.Count == 0 ? "بررسی" : errors > 0 ? Reports.Fa($"{errors} خطا") : _issues.Count > 0 ? Reports.Fa($"{_issues.Count} هشدار") : "بدون خطا";
     }
 
@@ -295,7 +323,7 @@ public sealed class ListsPage : IPage
 
     private void DeleteList()
     {
-        if (_list is null || !Ui.Confirm("حذف لیست", Reports.Fa($"لیست {_list.Display} با {_entries.Count} نفر حذف شود؟ مشخصات خود افراد باقی می‌ماند. پیش از حذف، پشتیبان گرفته می‌شود."), "حذف کن")) return;
+        if (_list is null || !Ui.Confirm("حذف لیست", Reports.Fa($"لیست {_list.Display} با {_entries.Count} نفر حذف شود؟ مشخصات خود افراد باقی می‌ماند. پیش از حذف، پشتیبان گرفته می‌شود."), "حذف کن", Tone.Delete)) return;
         App.Backups.Create(App.Db, "before-delete", out _);
         App.Db.Delete(_list); _list = null; Refresh();
         _main.Say("لیست حذف شد. برای برگرداندن، از «انتقال و پشتیبان» استفاده کنید.");
@@ -372,7 +400,7 @@ public sealed class ListsPage : IPage
     {
         _grid.CommitEdit(DataGridEditingUnit.Row, true); Totals();
         if (_list is null) return;
-        if (_issues.Count == 0) { Ui.Error("همه چیز درست است", "در این لیست خطایی پیدا نشد. می‌توانید با Ctrl+E فایل بیمه را بسازید."); return; }
+        if (_issues.Count == 0) { Ui.Done("همه چیز درست است", "در این لیست خطایی پیدا نشد. حالا می‌توانید فایل بیمه را بسازید."); return; }
         Pickers.Show("نتیجهٔ بررسی", "روی هر مورد Enter بزنید تا به همان ردیف بروید. تا خطاها رفع نشوند فایل بیمه ساخته نمی‌شود.",
             q => _issues.OrderByDescending(i => i.IsError).Where(i => Pickers.Matches(q, i.Subject, i.Message)).ToList(), i => ((i.IsError ? "⛔ " : "⚠ ") + i.Message, i.Subject),
             i =>
@@ -404,7 +432,7 @@ public sealed class ListsPage : IPage
         if (_list is null) return;
         _grid.CommitEdit(DataGridEditingUnit.Row, true); Totals();
         if (_issues.Any(i => i.IsError)) { Check(); return; }
-        if (_issues.Count > 0 && Ui.Ask("چند هشدار هست", string.Join("\n", _issues.Take(12).Select(i => $"• {i.Subject}: {i.Message}")), "با همین وضع بساز", "اول بررسی می‌کنم") != 0) return;
+        if (_issues.Count > 0 && Ui.Ask(Tone.Warning, "چند هشدار هست", string.Join("\n", _issues.Take(12).Select(i => $"• {i.Subject}: {i.Message}")), "با همین وضع بساز", "اول بررسی می‌کنم") != 0) return;
         if (PickFolder() is not { } folder) return;
         // Each list gets its own folder, so one month never overwrites another.
         var target = Path.Combine(folder, Safe($"{W.Code}-{W.ContractRow}-{_list.Year}-{_list.Month:00}-{_list.ListNo}"));
@@ -412,7 +440,7 @@ public sealed class ListsPage : IPage
         // Read the files back: what the branch gets must equal what is on screen.
         var back = TaminFiles.ImportFile(TaminFiles.FindPairs(target)[0]);
         if (back.Entries.Count != _entries.Count || back.Entries.Sum(e => e.Insurable) != _entries.Sum(e => e.Insurable)) throw new IOException("فایل ساخته شد اما با لیست یکی نیست. آن را به شعبه ندهید و دوباره بسازید.");
-        if (Ui.Ask("فایل بیمه آماده است", $"دو فایل DSKKAR00 و DSKWOR00 ساخته و دوباره خوانده و کنترل شد:\n{target}\n\nهمین دو فایل را در سامانهٔ تأمین اجتماعی بارگذاری کنید یا به شعبه بدهید.", "باز کردن پوشه", "بستن") == 0)
+        if (Ui.Ask(Tone.Done, "فایل بیمه آماده است", $"دو فایل DSKKAR00 و DSKWOR00 ساخته و دوباره خوانده و کنترل شد:\n{target}\n\nهمین دو فایل را در سامانهٔ تأمین اجتماعی بارگذاری کنید یا به شعبه بدهید.", "باز کردن پوشه", "بستن") == 0)
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe") { ArgumentList = { target } });
     }
     private static string Safe(string s) => string.Concat(s.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c));

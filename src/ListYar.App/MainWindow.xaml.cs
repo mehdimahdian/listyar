@@ -29,7 +29,7 @@ public interface IPage
 public partial class MainWindow : Window
 {
     private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(4) };
-    private readonly (string Title, string Glyph, Func<IPage> Make)[] _pages;
+    private readonly (string Title, string Glyph, string Hue, Func<IPage> Make)[] _pages;
     private readonly Dictionary<int, IPage> _made = [];
     private bool _loading;
     public Workshop? Workshop { get; private set; }
@@ -40,26 +40,20 @@ public partial class MainWindow : Window
         InitializeComponent();
         _pages =
         [
-            ("لیست ماهانه", "\uE787", () => new ListsPage(this)), ("بیمه‌شدگان", "\uE716", () => new PeoplePage(this)), ("کارگاه‌ها", "\uE731", () => new WorkshopsPage(this)),
-            ("گزارش‌ها", "\uE749", () => new ReportsPage(this)), ("انتقال و پشتیبان", "\uE8B7", () => new DataPage(this)), ("تنظیمات", "\uE713", () => new SettingsPage(this))
+            ("لیست ماهانه", "\uE787", "blue", () => new ListsPage(this)), ("بیمه‌شدگان", "\uE716", "teal", () => new PeoplePage(this)), ("کارگاه‌ها", "\uE731", "orange", () => new WorkshopsPage(this)),
+            ("گزارش‌ها", "\uE749", "purple", () => new ReportsPage(this)), ("انتقال و پشتیبان", "\uE8B7", "green", () => new DataPage(this)), ("تنظیمات", "\uE713", "slate", () => new SettingsPage(this))
         ];
-        for (var i = 0; i < _pages.Length; i++)
-        {
-            var line = new DockPanel { Margin = new(4, 7, 4, 7) };
-            line.Children.Add(Ui.Icon(_pages[i].Glyph).Margin(0, 0, 12, 0));
-            var k = new TextBlock { Text = $"Ctrl+{i + 1}", Opacity = .5, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, FlowDirection = FlowDirection.LeftToRight };
-            System.Windows.Media.NumberSubstitution.SetSubstitution(k, NumberSubstitutionMethod.European);
-            DockPanel.SetDock(k, Dock.Right); line.Children.Add(k);
-            line.Children.Add(new TextBlock { Text = _pages[i].Title });
-            var item = new ListBoxItem { Content = line };
-            System.Windows.Automation.AutomationProperties.SetName(item, _pages[i].Title);
-            Nav.Items.Add(item);
-        }
+        for (var i = 0; i < _pages.Length; i++) Nav.Items.Add(NavItem(_pages[i].Title, _pages[i].Glyph, _pages[i].Hue, $"Ctrl+{i + 1}"));
+        Tools.Items.Add(NavItem("جستجوی کارها", "\uE721", "slate", "Ctrl+K"));
+        Tools.Items.Add(NavItem("راهنما", "\uE897", "slate", "F1"));
+        // These two act like buttons, so nothing stays selected.
+        void Tool() { var n = Tools.SelectedIndex; Tools.SelectedIndex = -1; if (n == 0) Palette(); else if (n == 1) Help(); }
+        Tools.IsKeyboardFocusWithinChanged += (_, _) => { if (!Tools.IsKeyboardFocusWithin) Tools.SelectedIndex = -1; };
+        Tools.PreviewMouseLeftButtonUp += (_, _) => Tool();
+        Tools.PreviewKeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space && Keyboard.FocusedElement is ListBoxItem i) { e.Handled = true; Tools.SelectedItem = i; Tool(); } };
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); Toast.Visibility = Visibility.Collapsed; };
         Nav.SelectionChanged += (_, _) => { if (!_loading && Nav.SelectedIndex >= 0) Open(Nav.SelectedIndex, false); };
         WorkshopBox.SelectionChanged += (_, _) => { if (!_loading && WorkshopBox.SelectedItem is Workshop w) SelectWorkshop(w); };
-        PaletteButton.Click += (_, _) => Palette();
-        HelpButton.Click += (_, _) => Help();
         PreviewKeyDown += OnKeys;
         DragOver += (_, e) => { e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; };
         Drop += (_, e) => { if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } f) Dispatcher.BeginInvoke(() => ImportAny(f[0])); };
@@ -67,6 +61,17 @@ public partial class MainWindow : Window
         Zoom();
         ReloadWorkshops();
         Loaded += (_, _) => Open(0);
+    }
+
+    private static ListBoxItem NavItem(string title, string glyph, string hue, string keys)
+    {
+        var line = new DockPanel();
+        line.Children.Add(Ui.Tile(glyph, hue, 32).Margin(0, 0, 12, 0));
+        var k = Ui.Keys(keys); DockPanel.SetDock(k, Dock.Right); line.Children.Add(k);
+        line.Children.Add(new TextBlock { Text = title, VerticalAlignment = VerticalAlignment.Center });
+        var item = new ListBoxItem { Content = line, ToolTip = Ui.Tip(title, keys) };
+        System.Windows.Automation.AutomationProperties.SetName(item, title);
+        return item;
     }
 
     public void Zoom()
@@ -193,7 +198,6 @@ public partial class MainWindow : Window
     public void Help()
     {
         var body = new StackPanel { Margin = new(24) };
-        body.Children.Add(Ui.Text("راهنمای کلیدها", "H1").Margin(0, 0, 0, 6));
         body.Children.Add(Ui.Text("همهٔ کارها بدون ماوس هم انجام می‌شود. اگر کلیدی یادتان نبود Ctrl+K را بزنید و نام کار را بنویسید."));
         var list = new StackPanel();
         foreach (var g in AllCommands.Where(c => c.Key != Key.None).Concat(
@@ -203,13 +207,13 @@ public partial class MainWindow : Window
             foreach (var c in g)
             {
                 var line = new DockPanel { Margin = new(0, 2, 12, 2) };
-                var k = new TextBlock { Text = "\u200E" + c.Keys, FontWeight = FontWeights.SemiBold };
+                var k = new TextBlock { Text = c.Keys, FontWeight = FontWeights.SemiBold, FlowDirection = FlowDirection.LeftToRight };
                 NumberSubstitution.SetSubstitution(k, NumberSubstitutionMethod.European);
                 DockPanel.SetDock(k, Dock.Right); line.Children.Add(k); line.Children.Add(new TextBlock { Text = c.Title }); list.Children.Add(line);
             }
         }
         body.Children.Add(new ScrollViewer { Content = list, MaxHeight = 520, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-        Ui.Dialog("راهنما", body, 560).ShowDialog();
+        Ui.Dialog("راهنما", Ui.Stack(Ui.Band("\uE897", "blue", "راهنمای کلیدها", ""), body), 560).ShowDialog();
     }
 
     // ---------- things reachable from every page ----------
@@ -264,7 +268,7 @@ public partial class MainWindow : Window
         });
         if (report is null) return;
         ReloadAll(0);
-        Ui.Error("انتقال انجام شد", Reports.Fa($"• {report.Workshops} کارگاه تازه\n• {report.People} بیمه‌شدهٔ تازه\n• {report.Lists} لیست ماهانه\n• {report.Jobs} کد شغل" +
+        Ui.Done("انتقال انجام شد", Reports.Fa($"• {report.Workshops} کارگاه تازه\n• {report.People} بیمه‌شدهٔ تازه\n• {report.Lists} لیست ماهانه\n• {report.Jobs} کد شغل" +
             (report.SkippedLists > 0 ? $"\n\n{report.SkippedLists} لیست از قبل در برنامه بود و دست نخورد." : "")));
     }
 

@@ -19,16 +19,95 @@ public sealed class NumberConverter : IValueConverter
 
 public static class Ui
 {
-    /// <summary>Table text: centred vertically, never spilling into the next column.</summary>
-    public static Style CellText(bool faded = false)
+    /// <summary>Table text: centred vertically, never spilling into the next column. A hue colours it until its cell is selected.</summary>
+    public static Style CellText(string? hue = null, bool bold = false)
     {
         var s = new Style(typeof(TextBlock));
         s.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
         s.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
         s.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(6, 0, 6, 0)));
-        if (faded) s.Setters.Add(new Setter(UIElement.OpacityProperty, .72));
+        if (bold) s.Setters.Add(new Setter(TextBlock.FontWeightProperty, FontWeights.SemiBold));
+        if (hue is not null)
+        {
+            var plain = new DataTrigger { Binding = new Binding("IsSelected") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(DataGridCell), 1) }, Value = false };
+            plain.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(hue + ".Strong")));
+            s.Triggers.Add(plain);
+        }
         return s;
     }
+
+    /// <summary>The look every table shares.</summary>
+    public static DataGrid Table(DataGrid g)
+    {
+        g.RowHeight = 36; g.AlternationCount = 2; g.BorderThickness = new(1);
+        g.SetResourceReference(Control.BackgroundProperty, "Surface"); g.SetResourceReference(Control.BorderBrushProperty, "Line");
+        g.SetResourceReference(DataGrid.RowBackgroundProperty, "Surface"); g.SetResourceReference(DataGrid.AlternatingRowBackgroundProperty, "Zebra");
+        g.SetResourceReference(DataGrid.HorizontalGridLinesBrushProperty, "Line");
+        var head = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader), Application.Current.TryFindResource(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader)) as Style);
+        head.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("blue.Soft")));
+        head.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("blue.Strong")));
+        head.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Bold));
+        g.ColumnHeaderStyle = head;
+        return g;
+    }
+
+    /// <summary>A column with the person's coloured initial beside the name.</summary>
+    public static DataGridTemplateColumn PersonColumn(string title, string path, double width)
+    {
+        var round = new FrameworkElementFactory(typeof(Border));
+        round.SetValue(FrameworkElement.WidthProperty, 26.0); round.SetValue(FrameworkElement.HeightProperty, 26.0); round.SetValue(Border.CornerRadiusProperty, new CornerRadius(13));
+        round.SetValue(Border.BorderBrushProperty, Brushes.White); round.SetValue(Border.BorderThicknessProperty, new Thickness(1.5)); round.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 0, 8, 0)); round.SetBinding(Border.BackgroundProperty, new Binding("Person") { Converter = BadgeConverter.Colour });
+        var letter = new FrameworkElementFactory(typeof(TextBlock));
+        letter.SetBinding(TextBlock.TextProperty, new Binding("Person") { Converter = BadgeConverter.Letter }); letter.SetValue(TextBlock.ForegroundProperty, Brushes.White); letter.SetValue(TextBlock.FontWeightProperty, FontWeights.Bold);
+        letter.SetValue(TextBlock.FontSizeProperty, 13.0); letter.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center); letter.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+        round.AppendChild(letter);
+        var name = new FrameworkElementFactory(typeof(TextBlock));
+        name.SetBinding(TextBlock.TextProperty, new Binding(path)); name.SetValue(TextBlock.FontWeightProperty, FontWeights.SemiBold); name.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+        name.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+        var line = new FrameworkElementFactory(typeof(DockPanel)); line.SetValue(FrameworkElement.MarginProperty, new Thickness(4, 0, 4, 0)); line.AppendChild(round); line.AppendChild(name);
+        return new() { Header = title, Width = width, SortMemberPath = path, CanUserSort = true, IsReadOnly = true, ClipboardContentBinding = new Binding(path), CellTemplate = new DataTemplate { VisualTree = line } };
+    }
+    /// <summary>Swaps a text column for one drawn by a template, keeping its title, width and sorting.</summary>
+    public static void Draw(DataGrid g, int column, string template)
+    {
+        var old = (DataGridTextColumn)g.Columns[column];
+        g.Columns[column] = new DataGridTemplateColumn { Header = old.Header, Width = old.Width, SortMemberPath = old.SortMemberPath, CanUserSort = true, IsReadOnly = true, ClipboardContentBinding = old.Binding, CellTemplate = (DataTemplate)Res(template) };
+    }
+
+    /// <summary>An icon on a coloured tile, the app's main visual mark.</summary>
+    public static Border Tile(string glyph, string hue, double size = 40, bool soft = false) => new Border
+    {
+        Width = size, Height = size, CornerRadius = new(size / 4), VerticalAlignment = VerticalAlignment.Center,
+        Child = new TextBlock { Text = glyph, FontFamily = (FontFamily)Res("Icons"), FontSize = size * .5, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }.Paint(TextBlock.ForegroundProperty, soft ? hue + ".Strong" : "OnSolid")
+    }.Paint(Border.BackgroundProperty, hue + (soft ? ".Soft" : ".Solid"));
+
+    /// <summary>A tile with a title and an optional line under it.</summary>
+    public static DockPanel Head(string glyph, string hue, UIElement title, UIElement? sub = null, double size = 40)
+    {
+        var p = new DockPanel(); p.Children.Add(Tile(glyph, hue, size).Margin(0, 0, 14, 0));
+        var text = sub is null ? Stack(title) : Stack(title, sub); text.VerticalAlignment = VerticalAlignment.Center; p.Children.Add(text);
+        return p;
+    }
+
+    /// <summary>The coloured band at the top of a dialog.</summary>
+    public static Border Band(string glyph, string hue, string title, string intro)
+    {
+        var h = new TextBlock { Text = title, FontSize = 19, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap }.Paint(TextBlock.ForegroundProperty, hue + ".Strong");
+        var i = new TextBlock { Text = intro, TextWrapping = TextWrapping.Wrap, Visibility = intro == "" ? Visibility.Collapsed : Visibility.Visible }.Paint(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
+        return new Border { Padding = new(24, 16, 24, 16), Child = Head(glyph, hue, h, i, 44) }.Paint(Border.BackgroundProperty, hue + ".Soft");
+    }
+
+    /// <summary>The icon and colour that go with a subject, so a dialog looks like the page it belongs to.</summary>
+    public static (string Glyph, string Hue) Look(string title) =>
+        title.Contains("بررسی") ? ("\uE7BA", "amber") : title.Contains("دستمزد") ? ("\uE8C7", "green") : title.Contains("کارگاه") || title.Contains("بخش") ? ("\uE731", "orange") : title.Contains("شغل") ? ("\uE821", "purple") :
+        title.Contains("تکمیلی") ? ("\uE8D4", "purple") : title.Contains("بیمه‌شده") || title.Contains("نفر") || title.Contains("گروهی") ? ("\uE716", "teal") : title.Contains("لیست") ? ("\uE787", "blue") : ("\uE70F", "blue");
+
+    /// <summary>What an icon means decides its colour, so the same action has the same colour on every page.</summary>
+    private static string HueOf(string glyph) => glyph switch
+    {
+        "\uE74D" => "red", "\uE749" or "\uE81C" or "\uE8D4" => "purple", "\uE74E" or "\uE9D5" or "\uE8C7" or "\uE9F9" or "\uE792" or "\uE88E" => "green",
+        "\uE70F" or "\uE777" => "orange", "\uE762" or "\uE8FA" => "teal", "\uE894" => "slate", _ => "blue"
+    };
 
     public static bool TryNumber(string? text, out long n)
     {
@@ -52,19 +131,37 @@ public static class Ui
     public static Button Button(string text, Action click, string? glyph = null, string? keys = null, bool accent = false)
     {
         var line = new StackPanel { Orientation = Orientation.Horizontal };
-        if (glyph is not null) line.Children.Add(Icon(glyph).Margin(0, 0, 8, 0));
+        if (glyph is not null)
+        {
+            var i = Icon(glyph, 17).Margin(0, 0, 8, 0);
+            if (!accent) i.Paint(TextBlock.ForegroundProperty, HueOf(glyph) + ".Strong");
+            line.Children.Add(i);
+        }
         line.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
         if (keys is not null)
         {
-            var k = new TextBlock { Text = keys, Opacity = .65, FontSize = 11, FlowDirection = FlowDirection.LeftToRight, Margin = new(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            NumberSubstitution.SetSubstitution(k, NumberSubstitutionMethod.European);
-            line.Children.Add(k);
+            line.Children.Add(Keys(keys).Margin(8, 0, 0, 0));
         }
         var b = new Button { Content = line, Margin = new(0, 0, 6, 6), Padding = new(10, 7, 10, 7) };
         if (accent) b.Style("AccentButtonStyle");
+        if (keys is { Length: > 0 }) b.ToolTip = Tip(text, keys);
         System.Windows.Automation.AutomationProperties.SetName(b, text);
         b.Click += (_, _) => click();
         return b;
+    }
+
+    /// <summary>A shortcut's name, printed only when the user has asked for that in the settings.</summary>
+    public static TextBlock Keys(string keys)
+    {
+        var k = new TextBlock { Text = keys, FontSize = 11, FlowDirection = FlowDirection.LeftToRight, VerticalAlignment = VerticalAlignment.Center }.Paint(UIElement.VisibilityProperty, "KeyHints");
+        NumberSubstitution.SetSubstitution(k, NumberSubstitutionMethod.European);
+        return k;
+    }
+    public static ToolTip Tip(string text, string keys)
+    {
+        var k = new TextBlock { Text = keys, FontWeight = FontWeights.Bold, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Center };
+        NumberSubstitution.SetSubstitution(k, NumberSubstitutionMethod.European);
+        return new() { FontFamily = (FontFamily)Res("AppFont"), FlowDirection = FlowDirection.RightToLeft, Content = Stack(new TextBlock { Text = text }, k) };
     }
 
     public static Border Card(params UIElement[] items) => new Border { Child = Stack(items), Margin = new(0, 0, 0, 12) }.Style("Card");
@@ -76,6 +173,7 @@ public static class Ui
             Title = title, Content = content, Width = width, SizeToContent = SizeToContent.Height, MaxHeight = SystemParameters.WorkArea.Height - 20, FlowDirection = FlowDirection.RightToLeft,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, ResizeMode = ResizeMode.NoResize, FontFamily = (FontFamily)Res("AppFont"), FontSize = 14
         };
+        w.SetResourceReference(Control.BackgroundProperty, "Canvas");
         w.Language = System.Windows.Markup.XmlLanguage.GetLanguage("fa-IR");
         NumberSubstitution.SetCultureSource(w, NumberCultureSource.Text); NumberSubstitution.SetSubstitution(w, NumberSubstitutionMethod.NativeNational);
         var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(x => x.IsActive) ?? Application.Current.MainWindow;
@@ -84,29 +182,37 @@ public static class Ui
         return w;
     }
 
+    private static (string Glyph, string Hue) Mark(Tone tone) => tone switch { Tone.Done => ("\uE73E", "green"), Tone.Warning => ("\uE7BA", "amber"), Tone.Error => ("\uE783", "red"), Tone.Delete => ("\uE74D", "red"), _ => ("\uE9CE", "blue") };
+
     /// <summary>Asks a question. The first choice is the default (Enter); Esc returns -1.</summary>
-    public static int Ask(string title, string message, params string[] choices)
+    public static int Ask(string title, string message, params string[] choices) => Ask(Tone.Question, title, message, choices);
+    public static int Ask(Tone tone, string title, string message, params string[] choices)
     {
         var result = -1;
         Window w = null!;
-        var buttons = new WrapPanel { Margin = new(0, 20, 0, 0) };
+        var buttons = new WrapPanel { Margin = new(24, 4, 24, 16) };
         for (var i = 0; i < choices.Length; i++)
         {
             var n = i;
-            var b = Button(choices[i], () => { result = n; w.Close(); }, accent: i == 0);
-            b.IsDefault = i == 0;
+            var b = Button(choices[i], () => { result = n; w.Close(); }, accent: i == 0 && tone != Tone.Delete);
+            if (i == 0 && tone == Tone.Delete) b.Style("DeleteButton");
+            b.IsDefault = i == 0; b.MinWidth = 96;
             buttons.Children.Add(b);
         }
-        var body = Stack(Text(title, "H2"), new ScrollViewer { MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = Text(message).Margin(0, 10, 0, 0) }, buttons);
-        body.Margin = new(24);
-        w = Dialog(title, body, 500);
+        var (glyph, hue) = Mark(tone);
+        w = Dialog(title, Stack(Band(glyph, hue, title, ""), new ScrollViewer { MaxHeight = 420, Margin = new(24, 16, 24, 14), VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, LineHeight = 25 }.Paint(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush") }, buttons), 520);
         w.Loaded += (_, _) => (buttons.Children.Count > 0 ? buttons.Children[0] : null)?.Focus();
         w.ShowDialog();
         return result;
     }
-    public static void Error(string title, string message) => Ask(title, message, "متوجه شدم");
-    public static bool Confirm(string title, string message, string yes) => Ask(title, message, yes, "انصراف") == 0;
+    public static void Error(string title, string message) => Ask(Tone.Error, title, message, "متوجه شدم");
+    public static void Done(string title, string message) => Ask(Tone.Done, title, message, "بسیار خوب");
+    public static bool Confirm(string title, string message, string yes, Tone tone = Tone.Question) => Ask(tone, title, message, yes, "انصراف") == 0;
 }
+
+/// <summary>What kind of message a dialog carries; it sets the icon and colour.</summary>
+public enum Tone { Question, Done, Warning, Error, Delete }
 
 public enum FieldKind { Text, Number, Date, Choice, Flag, Job }
 
@@ -147,7 +253,7 @@ public static class Form
             System.Windows.Automation.AutomationProperties.SetName(input, f.Label);
             var problem = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed }.Paint(TextBlock.ForegroundProperty, "SystemFillColorCriticalBrush");
             var cell = new StackPanel { Margin = new(0, 0, 14, 12) };
-            if (f.Kind != FieldKind.Flag) cell.Children.Add(new TextBlock { Text = f.Label + (f.Required ? " *" : "") }.Margin(0, 0, 0, 4));
+            if (f.Kind != FieldKind.Flag) cell.Children.Add(new TextBlock { Text = f.Label + (f.Required ? " *" : ""), FontWeight = FontWeights.SemiBold }.Margin(0, 0, 0, 4));
             if (f.Kind == FieldKind.Job)
             {
                 var line = new DockPanel();
@@ -157,7 +263,7 @@ public static class Form
                     ((TextBox)input).Text = j.Code; f.JobPicked?.Invoke(j);
                     foreach (var (o, i, _) in inputs) if (o != f && i is TextBox t && o.Kind == FieldKind.Text && o.Label == "شرح شغل") t.Text = j.Title;
                 }
-                var b = new Button { Content = "جستجو F4", Margin = new(6, 0, 0, 0), IsTabStop = false };
+                var b = new Button { Content = Ui.Icon("\uE721"), ToolTip = Ui.Tip("جستجوی شغل", "F4"), Margin = new(6, 0, 0, 0), IsTabStop = false };
                 b.Click += (_, _) => Pick();
                 input.PreviewKeyDown += (_, e) => { if (e.Key == Key.F4) { e.Handled = true; Pick(); } };
                 DockPanel.SetDock(b, Dock.Right); line.Children.Add(b); line.Children.Add(input); cell.Children.Add(line);
@@ -201,14 +307,15 @@ public static class Form
             ok = true; w.Close();
         }
 
-        var body = new DockPanel { Margin = new(24, 20, 10, 12) };
+        var inner = new DockPanel { Margin = new(24, 16, 10, 12) };
         var foot = Ui.Wrap(Ui.Button(save, Save, "\uE74E", "Ctrl+Enter", true), Ui.Button("انصراف", () => w.Close(), null, "Esc"));
         foot.Margin = new(0, 12, 0, 0);
-        DockPanel.SetDock(foot, Dock.Bottom); body.Children.Add(foot);
-        DockPanel.SetDock(summary, Dock.Bottom); body.Children.Add(summary);
-        var top = Ui.Stack(Ui.Text(title, "H1"), Ui.Text(intro).Margin(0, 4, 14, 14));
-        DockPanel.SetDock(top, Dock.Top); body.Children.Add(top);
-        body.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = extra is null ? grid : Ui.Stack(grid, extra) });
+        DockPanel.SetDock(foot, Dock.Bottom); inner.Children.Add(foot);
+        DockPanel.SetDock(summary, Dock.Bottom); inner.Children.Add(summary);
+        var (glyph, hue) = Ui.Look(title);
+        var body = new DockPanel(); var top = Ui.Band(glyph, hue, title, intro);
+        DockPanel.SetDock(top, Dock.Top); body.Children.Add(top); body.Children.Add(inner);
+        inner.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = extra is null ? grid : Ui.Stack(grid, extra) });
         w = Ui.Dialog(title, body, 720);
         w.PreviewKeyDown += (_, e) =>
         {
@@ -236,7 +343,7 @@ public static class Pickers
         Window w = null!;
         var box = new TextBox { Text = start, FontSize = 17, Padding = new(10, 8, 10, 8) };
         System.Windows.Automation.AutomationProperties.SetName(box, title);
-        var list = new ListBox { Height = 380, Margin = new(0, 10, 0, 0), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        var list = new ListBox { Height = 380, Margin = new(0, 10, 0, 0), HorizontalContentAlignment = HorizontalAlignment.Stretch, ItemContainerStyle = (Style)Ui.Res("PickItem") }.Paint(Control.BackgroundProperty, "Surface").Paint(Control.BorderBrushProperty, "Line");
         VirtualizingPanel.SetIsVirtualizing(list, true);
         var status = Ui.Text(hint).Margin(2, 8, 0, 0);
         void Fill()
@@ -246,11 +353,16 @@ public static class Pickers
             {
                 var (main, side) = show(x);
                 var line = new DockPanel { Tag = x };
-                var s = new TextBlock { Text = side, Opacity = .7, Margin = new(12, 0, 0, 0) };
+                // The text belongs to the list, not to its row, so it has to be told to follow the selected row's colour.
+                line.SetBinding(TextBlock.ForegroundProperty, new Binding("Foreground") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1) });
+                System.Windows.Automation.AutomationProperties.SetName(line, $"{main} {side}");
+                var s = new TextBlock { Text = side, Margin = new(12, 0, 0, 0) };
                 // Shortcut names (marked left-to-right) keep the digits printed on the keyboard.
-                if (side.StartsWith('\u200E')) NumberSubstitution.SetSubstitution(s, NumberSubstitutionMethod.European);
+                if (side.StartsWith('\u200E')) { NumberSubstitution.SetSubstitution(s, NumberSubstitutionMethod.European); s.FlowDirection = FlowDirection.LeftToRight; s.Margin = new(0, 0, 12, 0); }
+                s.VerticalAlignment = VerticalAlignment.Center;
                 DockPanel.SetDock(s, Dock.Right); line.Children.Add(s);
-                line.Children.Add(new TextBlock { Text = main, TextTrimming = TextTrimming.CharacterEllipsis });
+                if ((x as Person ?? (x as PersonRow)?.Person) is { } p) line.Children.Add(Badge(p));
+                line.Children.Add(new TextBlock { Text = main, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.SemiBold });
                 list.Items.Add(line);
             }
             list.SelectedIndex = list.Items.Count > 0 ? 0 : -1;
@@ -265,10 +377,11 @@ public static class Pickers
         }
         box.TextChanged += (_, _) => Fill();
         list.MouseDoubleClick += (_, _) => Choose();
-        var body = Ui.Stack(Ui.Text(title, "H2").Margin(0, 0, 0, 10), box, list, status);
+        var body = Ui.Stack(box, list, status);
         if (extra is { } ex) body.Children.Add(Ui.Button(ex.Text, () => { w.Close(); ex.Do(box.Text); }, "\uE710", ex.Key.ToString()).Margin(0, 10, 0, 0));
         body.Margin = new(20);
-        w = Ui.Dialog(title, body, 640);
+        var (glyph, hue) = title.EndsWith('؟') ? ("\uE721", "blue") : Ui.Look(title);
+        w = Ui.Dialog(title, Ui.Stack(Ui.Band(glyph, hue, title, ""), body), 640);
         w.PreviewKeyDown += (_, e) =>
         {
             if (extra is { } k && e.Key == k.Key) { e.Handled = true; w.Close(); k.Do(box.Text); return; }
@@ -284,6 +397,12 @@ public static class Pickers
         w.Loaded += (_, _) => { Fill(); box.Focus(); box.SelectAll(); };
         w.ShowDialog();
     }
+
+    private static Border Badge(Person p) => new()
+    {
+        Width = 28, Height = 28, CornerRadius = new(14), Margin = new(0, 0, 10, 0), BorderThickness = new(1.5), BorderBrush = Brushes.White, Background = (Brush)BadgeConverter.Colour.Convert(p, typeof(Brush), null, CultureInfo.InvariantCulture),
+        Child = new TextBlock { Text = (string)BadgeConverter.Letter.Convert(p, typeof(string), null, CultureInfo.InvariantCulture), Foreground = Brushes.White, FontWeight = FontWeights.Bold, FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+    };
 
     public static bool Matches(string query, params string[] texts)
     {

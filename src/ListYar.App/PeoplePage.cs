@@ -13,12 +13,13 @@ public sealed class PeoplePage : TablePage<PersonRow>
     private readonly Stack<(string What, Action Undo)> _undo = new();
     private bool _filling;
 
-    public PeoplePage(MainWindow main) : base(main, "بیمه‌شدگان",
+    public PeoplePage(MainWindow main) : base(main, "بیمه‌شدگان", "\uE716", "teal",
         ("نام خانوادگی", "Person.LastName", 135), ("نام", "Person.FirstName", 105), ("نام پدر", "Person.FatherName", 95), ("شماره بیمه", "Person.InsuranceNo", 100), ("کد ملی", "Person.NationalCode", 105),
         ("وضعیت", "StatusText", 85), ("آخرین لیست", "LastText", 110), ("کارگاه", "WorkshopName", 140), ("شغل", "Person.JobTitle", 140), ("نیاز به توجه", "Notes", 260))
     {
         // Sorting by the month's name would be alphabetical.
         Grid.Columns[6].SortMemberPath = "LastPeriod";
+        Grid.Columns[0] = Ui.PersonColumn("نام خانوادگی", "Person.LastName", 150); Ui.Draw(Grid, 5, "StatusCell"); Ui.Draw(Grid, 9, "NotesCell");
         foreach (var b in new[]
         {
             Ui.Button("بیمه‌شدهٔ جدید", New, "\uE8FA", "Ctrl+N", true), Ui.Button("ویرایش", EditSelected, "\uE70F", "Enter"), Ui.Button("ویرایش گروهی", Batch, "\uE762", "Ctrl+G"),
@@ -49,7 +50,7 @@ public sealed class PeoplePage : TablePage<PersonRow>
     {
         c.Width = width;
         System.Windows.Automation.AutomationProperties.SetName(c, "فیلتر " + label);
-        var cell = Ui.Stack(new TextBlock { Text = label, FontSize = 12, Opacity = .75, Margin = new(0, 0, 0, 2) }, c); cell.Margin = new(0, 0, 8, 6);
+        var cell = Ui.Stack(new TextBlock { Text = label, FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new(0, 0, 0, 2) }.Paint(TextBlock.ForegroundProperty, "teal.Strong"), c); cell.Margin = new(0, 0, 8, 6);
         Filters.Children.Add(cell);
     }
     private void Choice(string label, ComboBox c, double width, params string[] options)
@@ -60,7 +61,7 @@ public sealed class PeoplePage : TablePage<PersonRow>
     }
     private void Box(string label, TextBox t, double width) { Labelled(label, t, width); t.TextChanged += (_, _) => { if (!_filling) Fill(); }; }
 
-    public override string Status => "انتخاب چند نفر: Shift یا Ctrl با کلیدهای جهت، Ctrl+A همه  •  روی عنوان ستون کلیک کنید تا مرتب شود  •  Esc فیلترها را پاک می‌کند";
+    public override string Status => !App.KeyHints ? "برای مرتب کردن، روی عنوان ستون کلیک کنید. با نگه داشتن Ctrl چند نفر را با هم انتخاب کنید." : "انتخاب چند نفر: Shift یا Ctrl با کلیدهای جهت، Ctrl+A همه  •  روی عنوان ستون کلیک کنید تا مرتب شود  •  Esc فیلترها را پاک می‌کند";
     public override IEnumerable<Command> Commands =>
     [
         Cmd("بیمه‌شدگان", "بیمه‌شدهٔ جدید", Key.N, ModifierKeys.Control, New), Cmd("بیمه‌شدگان", "ویرایش گروهی، اصلاح و یکی کردن", Key.G, ModifierKeys.Control, Batch),
@@ -133,7 +134,7 @@ public sealed class PeoplePage : TablePage<PersonRow>
         var free = rows.Where(r => r.LastPeriod == 0).Select(r => r.Person).ToList();
         if (free.Count == 0) { Ui.Error("حذف نشد", $"«{rows[0].Person.FullName}» در لیست‌های ماهانه آمده است و برای حفظ سابقه حذف نمی‌شود."); return; }
         var kept = rows.Count - free.Count;
-        if (!Ui.Confirm("حذف بیمه‌شده", (free.Count == 1 ? $"«{free[0].FullName}» حذف شود؟" : Reports.Fa($"{free.Count} نفر حذف شوند؟")) + (kept > 0 ? Reports.Fa($"\n{kept} نفر چون در لیست‌ها سابقه دارند باقی می‌مانند.") : "") + "\nپیش از حذف، پشتیبان گرفته می‌شود.", "حذف کن")) return;
+        if (!Ui.Confirm("حذف بیمه‌شده", (free.Count == 1 ? $"«{free[0].FullName}» حذف شود؟" : Reports.Fa($"{free.Count} نفر حذف شوند؟")) + (kept > 0 ? Reports.Fa($"\n{kept} نفر چون در لیست‌ها سابقه دارند باقی می‌مانند.") : "") + "\nپیش از حذف، پشتیبان گرفته می‌شود.", "حذف کن", Tone.Delete)) return;
         App.Backups.Create(App.Db, "before-delete", out _);
         App.Db.InTransaction(() => free.ForEach(App.Db.Delete));
         Refresh(); FocusFirst(); Main.Say("حذف شد.");

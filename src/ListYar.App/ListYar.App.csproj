@@ -31,4 +31,5 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
     <ProjectReference Include="..\ListYar.Core\ListYar.Core.csproj" />
   </ItemGroup>
+  <ItemGroup><Resource Include="logo.png" /></ItemGroup>
 </Project>

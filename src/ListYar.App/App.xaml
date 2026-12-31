@@ -4,10 +4,10 @@
     <FontFamily x:Key="AppFont">pack://application:,,,/ListYar;component/Fonts/#Vazirmatn UI, Segoe UI, Tahoma</FontFamily>
     <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <Style x:Key="Card" TargetType="Border">
-      <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="CornerRadius" Value="12"/>
       <Setter Property="Padding" Value="16"/>
     </Style>
     <Style x:Key="H1" TargetType="TextBlock">
@@ -21,5 +21,77 @@
     <Style x:Key="Dim" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/><Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
+    <!-- List items as rounded, coloured pills: the sidebar and the months. -->
+    <ControlTemplate x:Key="Pill" TargetType="ListBoxItem">
+      <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}" BorderThickness="2" BorderBrush="Transparent">
+        <ContentPresenter/>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#F7B733"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style x:Key="NavItem" TargetType="ListBoxItem">
+      <Setter Property="Template" Value="{StaticResource Pill}"/><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="8,7"/><Setter Property="Margin" Value="0,0,0,4"/>
+      <Setter Property="Foreground" Value="{DynamicResource Nav.Text}"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Cursor" Value="Hand"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Nav.Over}"/></Trigger>
+        <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Nav.Selected}"/><Setter Property="Foreground" Value="{DynamicResource Nav.SelectedText}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="MonthItem" TargetType="ListBoxItem">
+      <Setter Property="Template" Value="{StaticResource Pill}"/><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="Padding" Value="7,6"/><Setter Property="Margin" Value="0,0,0,6"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding Display}"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource blue.Soft}"/></Trigger>
+        <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource blue.Solid}"/><Setter Property="Foreground" Value="{DynamicResource OnSolid}"/></Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="PickItem" TargetType="ListBoxItem" BasedOn="{StaticResource MonthItem}">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Margin" Value="4,1"/><Setter Property="Padding" Value="8,7"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="AutomationProperties.Name" Value="{Binding (AutomationProperties.Name)}"/>
+    </Style>
+    <!-- Its own template, so the text stays readable while the mouse is over it. -->
+    <Style x:Key="DeleteButton" TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource red.Solid}"/><Setter Property="Foreground" Value="{DynamicResource OnSolid}"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="5"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value=".88"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <DataTemplate x:Key="Month">
+      <DockPanel>
+        <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource blue.Soft}" Margin="0,0,10,0">
+          <TextBlock Text="{Binding Month}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource blue.Strong}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding MonthName}" FontWeight="SemiBold"/>
+          <TextBlock FontSize="12"><Run Text="{Binding Year, Mode=OneTime}"/><Run Text=" · لیست "/><Run Text="{Binding ListNo, Mode=OneTime}"/></TextBlock>
+        </StackPanel>
+      </DockPanel>
+    </DataTemplate>
+    <!-- Working, left or never listed, as a coloured label. -->
+    <DataTemplate x:Key="StatusCell">
+      <Border x:Name="B" CornerRadius="10" Padding="9,1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0" Background="{DynamicResource slate.Soft}">
+        <TextBlock x:Name="T" Text="{Binding StatusText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource slate.Strong}"/>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Status}" Value="Working"><Setter TargetName="B" Property="Background" Value="{DynamicResource green.Soft}"/><Setter TargetName="T" Property="Foreground" Value="{DynamicResource green.Strong}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Status}" Value="Left"><Setter TargetName="B" Property="Background" Value="{DynamicResource orange.Soft}"/><Setter TargetName="T" Property="Foreground" Value="{DynamicResource orange.Strong}"/></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="NotesCell">
+      <Border x:Name="B" CornerRadius="10" Padding="9,1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0" Background="{DynamicResource amber.Soft}">
+        <DockPanel><TextBlock Text="&#xE7BA;" FontFamily="{StaticResource Icons}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource amber.Strong}"/>
+        <TextBlock Text="{Binding Notes}" FontSize="12.5" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource amber.Strong}"/></DockPanel>
+      </Border>
+      <DataTemplate.Triggers><DataTrigger Binding="{Binding Notes}" Value=""><Setter TargetName="B" Property="Visibility" Value="Collapsed"/></DataTrigger></DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="WorkshopCell">
+      <DockPanel Margin="4,0">
+        <Border Width="26" Height="26" CornerRadius="7" Background="{DynamicResource orange.Soft}" Margin="0,0,8,0"><TextBlock Text="&#xE731;" FontFamily="{StaticResource Icons}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource orange.Strong}"/></Border>
+        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </DataTemplate>
   </Application.Resources>
 </Application>

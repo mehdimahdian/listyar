@@ -26,7 +26,10 @@ public partial class App : Application
     {
         Current.ThemeMode = Db.Setting("theme") switch { "light" => ThemeMode.Light, "dark" => ThemeMode.Dark, _ => ThemeMode.System };
         Recolour();
+        Current.Resources["KeyHints"] = KeyHints ? Visibility.Visible : Visibility.Collapsed;
     }
+    /// <summary>Whether shortcut names are printed on the buttons. They are always in the tooltips and in the key guide.</summary>
+    public static bool KeyHints => Db.Setting("keyhints") == "1";
 
     /// <summary>Windows' accent colour can be red, which would make every ordinary button look like a warning. Use blue throughout.</summary>
     private static void Recolour()
@@ -34,6 +37,7 @@ public partial class App : Application
         var res = Current.Resources;
         foreach (var k in _ours) res.Remove(k);
         _ours.Clear();
+        Palette.Apply(res);
         if (SystemParameters.HighContrast) return;
         Color[] accents = [SystemColors.AccentColor, SystemColors.AccentColorLight1, SystemColors.AccentColorLight2, SystemColors.AccentColorLight3, SystemColors.AccentColorDark1, SystemColors.AccentColorDark2, SystemColors.AccentColorDark3];
         // From the lightest to the darkest, matching the order of the list above.
