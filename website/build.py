@@ -23,7 +23,7 @@ HEAD = """<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#17609c">
 <link rel="icon" href="/img/icon.png"><link rel="apple-touch-icon" href="/img/icon.png"><link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{data}</script></head><body><a class="skip" href="#main">رفتن به متن</a>
-<header><nav class="w" aria-label="اصلی"><a class="logo" href="/"><img src="/img/icon.png" width="36" height="36" alt="">لیست‌یار</a><a href="/#download">دانلود</a><a href="/guide">راهنما</a><a href="/migrate">انتقال از لیست‌دیسک</a><a href="/companies">برای شرکت‌ها</a><a href="/#calculator">محاسبهٔ حق بیمه</a><a href="/faq">پرسش‌ها</a><a href="{repo}">گیت‌هاب</a></nav></header>
+<header><nav class="w" aria-label="اصلی"><a class="logo" href="/"><img src="/img/icon.png" width="36" height="36" alt="">لیست‌یار</a><a href="/#download">دانلود</a><a href="/guide">راهنما</a><a href="/migrate">انتقال از لیست‌دیسک</a><a class="more" href="/companies">برای شرکت‌ها</a><a class="more" href="/#calculator">محاسبهٔ حق بیمه</a><a href="/faq">پرسش‌ها</a><a class="more" href="{repo}">گیت‌هاب</a></nav></header>
 """
 FOOT = """<svg class="skyline" viewBox="0 0 1440 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <circle class="sun" cx="1150" cy="70" r="34"/><path class="far" d="M0 190v-50h70v-34h60v34h50V84h70v106zM420 190v-70h54V92h64v98zM780 190V96h50V70h70v120zM1180 190v-84h70v84zM1340 190v-70h100v70z"/>
