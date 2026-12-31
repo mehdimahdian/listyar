@@ -1,0 +1,96 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>انتقال اطلاعات از لیست‌دیسک به لیست‌یار</title><meta name="description" content="انتقال کارگاه‌ها، بیمه‌شدگان و لیست‌های قبلی از لیست‌دیسک، فایل‌های DBF و کدگذاری ایران‌سیستم، بدون تایپ دوباره"><link rel="canonical" href="https://listdisk.ir/migrate">
+<meta name="author" content="Mohammad Mahdi Mahdian"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:site_name" content="لیست‌یار"><meta property="og:locale" content="fa_IR"><meta property="og:url" content="https://listdisk.ir/migrate">
+<meta property="og:title" content="انتقال اطلاعات از لیست‌دیسک به لیست‌یار"><meta property="og:description" content="انتقال کارگاه‌ها، بیمه‌شدگان و لیست‌های قبلی از لیست‌دیسک، فایل‌های DBF و کدگذاری ایران‌سیستم، بدون تایپ دوباره"><meta property="og:image" content="https://listdisk.ir/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#17609c">
+<link rel="icon" href="/img/icon.png"><link rel="apple-touch-icon" href="/img/icon.png"><link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=3c7224ab">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "لیست‌یار", "item": "https://listdisk.ir/"}, {"@type": "ListItem", "position": 2, "name": "انتقال اطلاعات از لیست‌دیسک به لیست‌یار"}]}, {"@type": "TechArticle", "headline": "انتقال اطلاعات از لیست‌دیسک به لیست‌یار", "description": "انتقال کارگاه‌ها، بیمه‌شدگان و لیست‌های قبلی از لیست‌دیسک، فایل‌های DBF و کدگذاری ایران‌سیستم، بدون تایپ دوباره", "inLanguage": "fa", "author": {"@type": "Person", "name": "Mohammad Mahdi Mahdian", "alternateName": "محمدمهدی مهدیان", "url": "https://mahdian.net/", "sameAs": ["https://github.com/mehdimahdian", "https://www.linkedin.com/in/mmahdian/"]}}]}</script></head><body><a class="skip" href="#main">رفتن به متن</a>
+<header><nav class="w" aria-label="اصلی"><a class="logo" href="/"><img src="/img/icon.png" width="36" height="36" alt="">لیست‌یار</a><a href="/#download">دانلود</a><a href="/guide">راهنما</a><a href="/migrate">انتقال از لیست‌دیسک</a><a href="/faq">پرسش‌ها</a><a href="https://github.com/mehdimahdian/listyar">گیت‌هاب</a></nav></header>
+<main id="main" class="w doc"><details class="toc"><summary>فهرست این صفحه</summary><div class="toc">
+<ul>
+<li><a href="#اگر-لیست‌دیسک-روی-همین-رایانه-است">اگر لیست‌دیسک روی همین رایانه است</a></li>
+<li><a href="#اگر-رایانه-عوض-شده-است">اگر رایانه عوض شده است</a></li>
+<li><a href="#اگر-فقط-فایل‌های-بیمه-را-دارید">اگر فقط فایل‌های بیمه را دارید</a></li>
+<li><a href="#اگر-نوشته‌ها-در-برنامه‌های-دیگر-به‌هم‌ریخته-است">اگر نوشته‌ها در برنامه‌های دیگر به‌هم‌ریخته است</a></li>
+<li><a href="#چه-چیزهایی-منتقل-می‌شود">چه چیزهایی منتقل می‌شود؟</a></li>
+<li><a href="#بعد-از-انتقال-چه-چیزی-را-کنترل-کنم">بعد از انتقال چه چیزی را کنترل کنم؟</a></li>
+</ul>
+</div>
+</details><h1 id="انتقال-اطلاعات-از-لیست‌دیسک-به-لیست‌یار">انتقال اطلاعات از لیست‌دیسک به لیست‌یار</h1>
+<p>اگر سال‌ها با لیست‌دیسک کار کرده‌اید، لازم نیست چیزی را دوباره بنویسید. لیست‌یار اطلاعات قدیمی را می‌خواند و به فایل‌های قبلی دست نمی‌زند.</p>
+<h2 id="اگر-لیست‌دیسک-روی-همین-رایانه-است">اگر لیست‌دیسک روی همین رایانه است</h2>
+<p>لیست‌یار را باز کنید. اگر پوشهٔ لیست‌دیسک پیدا شود، در صفحهٔ شروع پیشنهاد انتقال را می‌بینید؛ آن را تأیید کنید. اگر پیشنهادی نبود، «آوردن اطلاعات از لیست‌دیسک قدیمی» را بزنید و پوشهٔ <code>C:\Program Files (x86)\Tamin</code> را انتخاب کنید.</p>
+<h2 id="اگر-رایانه-عوض-شده-است">اگر رایانه عوض شده است</h2>
+<p>از رایانهٔ قدیمی پوشهٔ <code>Tamin\DataBase</code> را روی فلش کپی کنید. مهم‌ترین فایل آن <code>Manufactory2.mdb</code> است. بعد همان پوشه را در لیست‌یار انتخاب کنید.</p>
+<h2 id="اگر-فقط-فایل‌های-بیمه-را-دارید">اگر فقط فایل‌های بیمه را دارید</h2>
+<p>پوشه‌ای را انتخاب کنید که <code>DSKKAR00.DBF</code> و <code>DSKWOR00.DBF</code> در آن است. هر جفت فایل، یک ماه و مشخصات افراد همان ماه را دارد. این دو فایل باید کنار هم باشند.</p>
+<h2 id="اگر-نوشته‌ها-در-برنامه‌های-دیگر-به‌هم‌ریخته-است">اگر نوشته‌ها در برنامه‌های دیگر به‌هم‌ریخته است</h2>
+<p>فایل‌های لیست‌دیسک با کدگذاری قدیمی «ایران‌سیستم» نوشته شده‌اند و اکسل و ویندوز آن را نمی‌شناسند. لیست‌یار این نوشته‌ها را به فارسی معمولی تبدیل می‌کند؛ بعد از انتقال می‌توانید از همان لیست خروجی اکسل بگیرید.</p>
+<h2 id="چه-چیزهایی-منتقل-می‌شود">چه چیزهایی منتقل می‌شود؟</h2>
+<table>
+<thead>
+<tr>
+<th>اطلاعات</th>
+<th>پایگاه داده</th>
+<th>فایل DBF یا TXT</th>
+<th>نسخهٔ داس</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>کارگاه‌ها و ردیف پیمان</td>
+<td>بله</td>
+<td>بله</td>
+<td>بله</td>
+</tr>
+<tr>
+<td>بیمه‌شدگان</td>
+<td>همه</td>
+<td>افراد همان لیست</td>
+<td>همه</td>
+</tr>
+<tr>
+<td>لیست‌های ماهانه</td>
+<td>همه</td>
+<td>هر جفت، یک لیست</td>
+<td>همه</td>
+</tr>
+<tr>
+<td>سابقهٔ دستمزد</td>
+<td>بله</td>
+<td>خیر</td>
+<td>بله</td>
+</tr>
+<tr>
+<td>اطلاعات تکمیلی و عکس</td>
+<td>بله</td>
+<td>خیر</td>
+<td>خیر</td>
+</tr>
+<tr>
+<td>جدول شغل‌ها</td>
+<td>بله</td>
+<td>خیر</td>
+<td>جداگانه</td>
+</tr>
+</tbody>
+</table>
+<h2 id="بعد-از-انتقال-چه-چیزی-را-کنترل-کنم">بعد از انتقال چه چیزی را کنترل کنم؟</h2>
+<ol start="۱">
+<li>
+<p>تعداد کارگاه‌ها و افراد را با برنامهٔ قدیمی مقایسه کنید.</p>
+</li>
+<li>
+<p>آخرین لیست را باز کنید و جمع حق بیمه را با لیست چاپی همان ماه تطبیق دهید.</p>
+</li>
+<li>
+<p>نرخ‌های حق بیمه را در مشخصات کارگاه ببینید؛ به‌ویژه نرخ مشاغل سخت و زیان‌آور.</p>
+</li>
+<li>
+<p>در صفحهٔ بیمه‌شدگان، فیلتر «نیاز به توجه» را برای کد ملی نادرست و افراد تکراری ببینید.</p>
+</li>
+</ol></main>
+<footer><div class="w foot"><div><strong>لیست‌یار</strong><p>نرم‌افزار آزاد با مجوز MIT. مستقل است و به سازمان تأمین اجتماعی وابسته نیست. این سایت کوکی و آمارگیر ندارد.</p></div>
+<div><strong>برنامه</strong><p><a href="https://github.com/mehdimahdian/listyar/releases">همهٔ نسخه‌ها در گیت‌هاب</a><br><a href="https://github.com/mehdimahdian/listyar/issues">گزارش مشکل</a><br><a href="https://github.com/mehdimahdian/listyar">کد برنامه</a></p></div>
+<div><strong>سازنده: محمدمهدی مهدیان</strong><p><a rel="author" href="https://mahdian.net/">وب‌سایت شخصی</a><br><a rel="me" href="https://www.linkedin.com/in/mmahdian/">لینکدین</a><br><a rel="me" href="https://github.com/mehdimahdian">گیت‌هاب</a></p></div></div></footer></body></html>

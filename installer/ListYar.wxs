@@ -1,0 +1,30 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Per-user, so it installs without an administrator password. User data lives elsewhere and survives uninstalling. -->
+  <Package Name="ListYar" Manufacturer="ListYar" Version="$(Version)" UpgradeCode="5a0f4f0e-6d0b-4b52-9f59-2f6b0b0f6d31" Scope="perUser" Language="1065" Codepage="65001" InstallerVersion="500">
+    <SummaryInformation Description="ListYar" />
+    <MajorUpgrade DowngradeErrorMessage="نسخهٔ جدیدتری از لیست‌یار روی این رایانه نصب است." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="AppIcon" SourceFile="..\src\ListYar.App\listyar.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://listdisk.ir" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs"><Directory Id="INSTALLFOLDER" Name="ListYar" /></Directory>
+    </StandardDirectory>
+    <Feature Id="Main">
+      <Component Directory="INSTALLFOLDER" Guid="b7c1a5de-8a0a-4c0e-8a67-3b8a4b6f8b11">
+        <File Id="Exe" Source="$(PublishDir)\ListYar.exe" />
+        <File Source="..\LICENSE" Name="LICENSE.txt" />
+        <File Source="..\src\ListYar.App\Fonts\OFL.txt" Name="Font-License.txt" />
+        <RegistryValue Root="HKCU" Key="Software\ListYar" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstall" Directory="INSTALLFOLDER" On="uninstall" />
+      </Component>
+      <Component Directory="ProgramMenuFolder" Guid="e0f2c3b4-27a5-4c7e-a7a8-5c0d8a2f9c22">
+        <Shortcut Id="StartLink" Name="لیست‌یار" Target="[INSTALLFOLDER]ListYar.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <Shortcut Id="DesktopLink" Directory="DesktopFolder" Name="لیست‌یار" Target="[INSTALLFOLDER]ListYar.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <RegistryValue Root="HKCU" Key="Software\ListYar" Name="Shortcuts" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+  </Package>
+</Wix>

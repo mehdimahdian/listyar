@@ -1,0 +1,28 @@
+<Window x:Class="ListYar.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Icon="listyar.ico" Title="لیست‌یار - لیست حق بیمه تأمین اجتماعی" FlowDirection="RightToLeft"
+        Width="1280" Height="800" MinWidth="940" MinHeight="600" WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource AppFont}" FontSize="14" Language="fa-IR" NumberSubstitution.CultureSource="Text" NumberSubstitution.Substitution="NativeNational" AllowDrop="True">
+  <Grid x:Name="Root">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <DockPanel Margin="12,14,4,12">
+      <TextBlock DockPanel.Dock="Top" Text="لیست‌یار" Style="{StaticResource H1}" Margin="10,0,0,14"/>
+      <Button x:Name="HelpButton" NumberSubstitution.Substitution="European" DockPanel.Dock="Bottom" HorizontalAlignment="Stretch" Content="راهنمای کلیدها   F1"/>
+      <Button x:Name="PaletteButton" DockPanel.Dock="Bottom" HorizontalAlignment="Stretch" Content="جستجوی کارها   Ctrl+K" Margin="0,0,0,8"/>
+      <ListBox x:Name="Nav" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Stretch"/>
+    </DockPanel>
+    <DockPanel Grid.Column="1" Margin="12,14,18,10">
+      <DockPanel x:Name="WorkshopBar" DockPanel.Dock="Top" Margin="0,0,0,12">
+        <TextBlock Text="کارگاه:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <ComboBox x:Name="WorkshopBox" MinWidth="330" DisplayMemberPath="Display" AutomationProperties.Name="کارگاه"/>
+        <TextBlock Text="تعویض سریع: Ctrl+O" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+      </DockPanel>
+      <TextBlock x:Name="Status" NumberSubstitution.Substitution="European" DockPanel.Dock="Bottom" Style="{StaticResource Dim}" FontSize="12" Margin="0,8,0,0"/>
+      <ContentControl x:Name="Page" Focusable="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+    </DockPanel>
+    <Border x:Name="Toast" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,44" Padding="18,11" CornerRadius="8" Visibility="Collapsed" IsHitTestVisible="False"
+            Background="#EE1F2937"><TextBlock x:Name="ToastText" Foreground="White" TextWrapping="Wrap" MaxWidth="620"/></Border>
+    <Border x:Name="Busy" Grid.ColumnSpan="2" Background="#99000000" Visibility="Collapsed" Focusable="True">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock x:Name="BusyText" Foreground="White" FontSize="17" Margin="0,0,0,14"/><ProgressBar IsIndeterminate="True" Width="280" Height="6"/></StackPanel>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,8 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <OutputName>ListYar-Setup</OutputName>
+    <InstallerPlatform>x86</InstallerPlatform>
+    <SuppressIces>ICE38;ICE64;ICE91;ICE61</SuppressIces>
+    <DefineConstants>PublishDir=$(PublishDir);Version=$(Version)</DefineConstants>
+  </PropertyGroup>
+</Project>
