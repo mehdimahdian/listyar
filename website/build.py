@@ -3,6 +3,8 @@ import hashlib
 import json
 import pathlib
 import re
+import subprocess
+from datetime import date
 
 import markdown
 from PIL import Image
@@ -13,10 +15,12 @@ REPO = "https://github.com/mehdimahdian/listyar"
 
 AUTHOR = {"@type": "Person", "name": "Mohammad Mahdi Mahdian", "alternateName": "محمدمهدی مهدیان", "url": "https://mahdian.net/",
           "sameAs": ["https://github.com/mehdimahdian", "https://www.linkedin.com/in/mmahdian/"]}
-PAGES = []
+PAGES = []  # (address, date of the last change, pictures)
 
 # Every subject has the colour and icon it has in the program.
 TOPICS = {
+    "download": ("blue", "down", "دانلود", "نسخهٔ نصبی و بدون نصب، رایگان"),
+    "calculator": ("amber", "calc", "محاسبهٔ حق بیمه", "سهم کارگر، کارفرما و بیکاری"),
     "guide": ("blue", "book", "راهنما", "نصب، اولین لیست و کارهای هر ماه"),
     "migrate": ("green", "move", "انتقال از لیست‌دیسک", "کارگاه‌ها، افراد و لیست‌های قبلی را بیاورید"),
     "companies": ("orange", "org", "برای شرکت‌ها", "چند کارگاه، شعبه و پیمان در یک برنامه"),
@@ -24,8 +28,15 @@ TOPICS = {
     "listdisk": ("slate", "disk", "لیست‌دیسک چیست؟", "نسخهٔ رسمی و توضیح فایل‌هایش"),
     "privacy": ("teal", "lock", "حریم خصوصی", "اطلاعات شما کجا می‌ماند"),
 }
-NEXT = {"guide": ("migrate", "faq", "companies"), "migrate": ("guide", "faq", "listdisk"), "companies": ("migrate", "privacy", "guide"),
+NEXT = {"download": ("guide", "migrate", "faq"), "calculator": ("download", "guide", "companies"),
+        "guide": ("migrate", "faq", "companies"), "migrate": ("guide", "faq", "listdisk"), "companies": ("migrate", "privacy", "guide"),
         "faq": ("guide", "migrate", "privacy"), "listdisk": ("migrate", "guide", "faq"), "privacy": ("faq", "companies", "guide")}
+
+
+def changed(source):
+    """The day the text itself last changed, for the sitemap."""
+    git = lambda *a: subprocess.run(["git", *a, "--", source], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    return (not git("status", "--porcelain") and git("log", "-1", "--format=%cs")) or date.today().isoformat()
 
 
 def versioned(html):
@@ -53,7 +64,7 @@ HEAD = """<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0d3a61">
 <link rel="icon" href="/img/icon-112.png"><link rel="apple-touch-icon" href="/img/icon.png"><link rel="preload" href="/fonts/Vazirmatn-web.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{data}</script></head><body><a class="skip" href="#main">رفتن به متن</a>
-<header><nav class="w" aria-label="اصلی"><a class="logo" href="/"><img src="/img/icon-112.png" width="36" height="36" alt="">لیست‌یار</a><a href="/#download">دانلود</a><a href="/guide">راهنما</a><a href="/migrate">انتقال از لیست‌دیسک</a><a class="more" href="/companies">برای شرکت‌ها</a><a class="more" href="/#calculator">محاسبهٔ حق بیمه</a><a href="/faq">پرسش‌ها</a><a class="more" href="{repo}">گیت‌هاب</a></nav></header>
+<header><nav class="w" aria-label="اصلی"><a class="logo" href="/"><img src="/img/icon-112.png" width="36" height="36" alt="">لیست‌یار</a><a href="/download">دانلود</a><a href="/guide">راهنما</a><a href="/migrate">انتقال از لیست‌دیسک</a><a class="more" href="/companies">برای شرکت‌ها</a><a class="more" href="/calculator">محاسبهٔ حق بیمه</a><a href="/faq">پرسش‌ها</a><a class="more" href="{repo}">گیت‌هاب</a></nav></header>
 """
 FOOT = """<svg class="skyline" viewBox="0 0 1440 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <circle class="sun" cx="1150" cy="70" r="34"/><path class="far" d="M0 190v-50h70v-34h60v34h50V84h70v106zM420 190v-70h54V92h64v98zM780 190V96h50V70h70v120zM1180 190v-84h70v84zM1340 190v-70h100v70z"/>
@@ -69,19 +80,19 @@ FOOT = """<svg class="skyline" viewBox="0 0 1440 190" preserveAspectRatio="xMidY
 <symbol id="f-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8m0 3v.1"/></symbol><symbol id="f-calc" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 16h.1m3.9 0h.1m3.9 0h.1"/></symbol>
 <symbol id="f-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol><symbol id="f-in" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5V17m0-9.6v.1M11.500 17v-6.500m0 3c0-4 5-4 5 0V17"/></symbol>
 <symbol id="f-git" viewBox="0 0 16 16"><path class="solid" d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.4.070.550-.170.550-.380 0-.190-.010-.820-.010-1.490-2.010.370-2.530-.490-2.690-.940-.090-.230-.480-.940-.820-1.130-.280-.150-.680-.520-.010-.530.630-.010 1.080.580 1.230.820.720 1.210 1.870.870 2.330.660.070-.520.280-.870.510-1.070-1.780-.2-3.640-.890-3.640-3.950 0-.870.310-1.590.820-2.150-.080-.2-.360-1.020.080-2.120 0 0 .670-.210 2.200.820.640-.180 1.320-.270 2-.270s1.360.090 2 .270c1.530-1.040 2.200-.820 2.200-.820.440 1.100.160 1.920.080 2.120.510.560.820 1.270.820 2.150 0 3.070-1.870 3.750-3.650 3.950.290.250.540.730.540 1.480 0 1.070-.010 1.930-.010 2.200 0 .210.150.460.550.380A8.010 8.010 0 0 0 16 8c0-4.420-3.580-8-8-8z"/></symbol>
-<symbol id="f-disk" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v5h8V4M8 20v-7h8v7"/></symbol><symbol id="f-org" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></symbol><symbol id="f-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></symbol><symbol id="f-free" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></symbol><symbol id="f-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8.500v.1"/></symbol></defs></svg>
-<div class="w foot"><div class="brand"><p class="f-logo"><img src="/img/icon-112.png" width="52" height="52" alt="">لیست‌یار</p><p>لیست بیمهٔ هر ماه، ساده و رایگان؛ از کارگاه کوچک تا شرکت چند شعبه.</p><p><a class="f-get" href="/#download"><svg class="fi"><use href="#f-down"/></svg>دانلود رایگان</a></p></div>
-<nav aria-label="برنامه"><h2>برنامه</h2><a href="{repo}/releases"><svg class="fi"><use href="#f-box"/></svg>همهٔ نسخه‌ها</a><a href="{repo}/issues"><svg class="fi"><use href="#f-bug"/></svg>گزارش مشکل</a><a href="{repo}"><svg class="fi"><use href="#f-code"/></svg>کد برنامه</a><a href="/companies"><svg class="fi"><use href="#f-org"/></svg>برای شرکت‌ها</a><a href="/privacy"><svg class="fi"><use href="#f-lock"/></svg>حریم خصوصی</a></nav>
-<nav aria-label="آموزش"><h2>آموزش</h2><a href="/guide"><svg class="fi"><use href="#f-book"/></svg>راهنما</a><a href="/migrate"><svg class="fi"><use href="#f-move"/></svg>انتقال از لیست‌دیسک</a><a href="/listdisk"><svg class="fi"><use href="#f-disk"/></svg>لیست‌دیسک چیست؟</a><a href="/faq"><svg class="fi"><use href="#f-ask"/></svg>پرسش‌ها</a><a href="/#calculator"><svg class="fi"><use href="#f-calc"/></svg>محاسبهٔ حق بیمه</a></nav>
+<symbol id="f-usb" viewBox="0 0 24 24"><path d="M7.5 9h9v10a2.5 2.5 0 0 1-2.5 2.5h-4a2.5 2.5 0 0 1-2.5-2.5zM9 9V3h6v6M11 5.5v1m2-1v1"/></symbol><symbol id="f-disk" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v5h8V4M8 20v-7h8v7"/></symbol><symbol id="f-org" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></symbol><symbol id="f-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></symbol><symbol id="f-free" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></symbol><symbol id="f-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8.500v.1"/></symbol></defs></svg>
+<div class="w foot"><div class="brand"><p class="f-logo"><img src="/img/icon-112.png" width="52" height="52" alt="">لیست‌یار</p><p>لیست بیمهٔ هر ماه، ساده و رایگان؛ از کارگاه کوچک تا شرکت چند شعبه.</p><p><a class="f-get" href="/download"><svg class="fi"><use href="#f-down"/></svg>دانلود رایگان</a></p></div>
+<nav aria-label="برنامه"><h2>برنامه</h2><a href="/download"><svg class="fi"><use href="#f-down"/></svg>دانلود</a><a href="{repo}/releases"><svg class="fi"><use href="#f-box"/></svg>همهٔ نسخه‌ها</a><a href="{repo}/issues"><svg class="fi"><use href="#f-bug"/></svg>گزارش مشکل</a><a href="{repo}"><svg class="fi"><use href="#f-code"/></svg>کد برنامه</a><a href="/companies"><svg class="fi"><use href="#f-org"/></svg>برای شرکت‌ها</a><a href="/privacy"><svg class="fi"><use href="#f-lock"/></svg>حریم خصوصی</a></nav>
+<nav aria-label="آموزش"><h2>آموزش</h2><a href="/guide"><svg class="fi"><use href="#f-book"/></svg>راهنما</a><a href="/migrate"><svg class="fi"><use href="#f-move"/></svg>انتقال از لیست‌دیسک</a><a href="/listdisk"><svg class="fi"><use href="#f-disk"/></svg>لیست‌دیسک چیست؟</a><a href="/faq"><svg class="fi"><use href="#f-ask"/></svg>پرسش‌ها</a><a href="/calculator"><svg class="fi"><use href="#f-calc"/></svg>محاسبهٔ حق بیمه</a></nav>
 <nav aria-label="سازنده"><h2>محمدمهدی مهدیان</h2><a rel="author" href="https://mahdian.net/"><svg class="fi"><use href="#f-web"/></svg>وب‌سایت شخصی</a><a rel="me" href="https://www.linkedin.com/in/mmahdian/"><svg class="fi"><use href="#f-in"/></svg>لینکدین</a><a rel="me" href="https://github.com/mehdimahdian"><svg class="fi"><use href="#f-git"/></svg>گیت‌هاب</a></nav></div>
 <ul class="w trust"><li><svg class="fi"><use href="#f-free"/></svg>نرم‌افزار آزاد با مجوز MIT</li><li><svg class="fi"><use href="#f-lock"/></svg>بدون کوکی و آمارگیر</li><li><svg class="fi"><use href="#f-info"/></svg>مستقل؛ وابسته به سازمان تأمین اجتماعی نیست</li></ul></footer></body></html>
 """.replace("{repo}", REPO)
 
 
-def page(path, title, description, body, data, listed=True):
+def page(path, title, description, body, data, listed=True, source=""):
     url = "https://listdisk.ir/" + ("" if path == "index.html" else path.removesuffix(".html"))
     if listed:
-        PAGES.append(url)
+        PAGES.append((url, changed(source), list(dict.fromkeys(re.findall(r'<img [^>]*?src="(/img/[\w-]+\.webp)"', body)))))
     data = json.dumps({"@context": "https://schema.org", "@graph": data}, ensure_ascii=False).replace("<", "\\u003c")
     head = HEAD.format(title=title, description=description, url=url, repo=REPO, data=data)
     head = head.replace(f'href="/{path.removesuffix(".html")}"', f'aria-current="page" href="/{path.removesuffix(".html")}"')
@@ -93,12 +104,17 @@ def page(path, title, description, body, data, listed=True):
 def document(name, title, description):
     text = (ROOT / "docs" / f"{name}.md").read_text(encoding="utf-8")
     text = re.sub(r"</?div[^>]*>", "", text)
-    text = re.sub(r"\]\((guide|faq|migrate|listdisk|companies|privacy)\.md\)", r"](/\1)", text)
+    text = re.sub(r"\]\((" + "|".join(TOPICS) + r")\.md\)", r"](/\1)", text)
     md = markdown.Markdown(extensions=["tables", "sane_lists", "toc"], extension_configs={"toc": {"slugify": lambda s, _: re.sub(r"[^\w\u200c]+", "-", s).strip("-"), "toc_depth": "2-2"}})
     html = md.convert(text)
+    home = (SITE / "home.html").read_text(encoding="utf-8").replace("{repo}", REPO)
+    script = '<script src="/calc.js" defer></script>' if "<!-- calculator -->" in html else ""
+    html = re.sub(r"<p><a[^>]*>[^<]*</a><!-- calculator --></p>", lambda _: re.search(r'<form class="calc".*?</form>', home, re.S)[0], html)
+    html = html.replace("<!-- downloads -->", re.search(r'<div class="dl">.*?</a></div>', home, re.S)[0]
+                        .replace('class="i"', 'class="fi"').replace("#i-install", "#f-down").replace("#i-usb", "#f-usb").replace("#i-code", "#f-code"))
     html = re.sub(r'src="images/([\w-]+)\.png"', picture, html)
     data = [{"@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "لیست‌یار", "item": "https://listdisk.ir/"}, {"@type": "ListItem", "position": 2, "name": title}]}]
+        {"@type": "ListItem", "position": 1, "name": "لیست‌یار", "item": "https://listdisk.ir/"}, {"@type": "ListItem", "position": 2, "name": TOPICS[name][2], "item": f"https://listdisk.ir/{name}"}]}]
     if name in ("faq", "listdisk", "companies"):
         parts = re.findall(r"<h2[^>]*>(.*?)</h2>(.*?)(?=<h2|$)", html, re.S)
         data.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a.strip()}} for q, a in parts]})
@@ -114,11 +130,13 @@ def document(name, title, description):
     body = f"""<main id="main" class="doc t-{hue}"><div class="band"><div class="w"><p class="crumb"><a href="/">لیست‌یار</a> ‹ {label}</p>
 <div class="band-title"><span class="tile"><svg class="fi"><use href="#f-{icon}"/></svg></span><h1>{title_text}</h1></div>{f'<p class="lead">{lead}</p>' if lead else ''}</div></div>
 <div class="w doc-grid"><nav class="side" aria-label="بخش‌های این صفحه"><strong>در این صفحه</strong>{contents}</nav><div><details class="toc"><summary>فهرست این صفحه</summary>{contents}</details>
-{cards}<nav class="next" aria-label="صفحه‌های مرتبط"><h2>بعد از این</h2><div class="tiles">{"".join(tile(t) for t in NEXT[name])}</div></nav></div></div></main>
+{cards}<nav class="next" aria-label="صفحه‌های مرتبط"><h2>بعد از این</h2><div class="tiles">{"".join(tile(t) for t in NEXT[name])}</div></nav></div></div></main>{script}
 """
-    page(f"{name}.html", title, description, body, data)
+    page(f"{name}.html", title, description, body, data, source=f"docs/{name}.md")
 
 
+document("download", "دانلود لیست‌یار برای ویندوز: نسخهٔ نصبی و بدون نصب", "دانلود رایگان لیست‌یار، برنامهٔ ساخت لیست بیمه و جایگزین لیست‌دیسک، برای ویندوز ۱۰ و ۱۱؛ راهنمای نصب، هشدار ویندوز و کنترل سالم بودن فایل")
+document("calculator", "محاسبهٔ آنلاین حق بیمهٔ تأمین اجتماعی | لیست‌یار", "محاسبهٔ رایگان و آنلاین حق بیمه: سهم کارگر ۷٪، سهم کارفرما ۲۰٪ و بیمهٔ بیکاری ۳٪ از دستمزد روزانه، روزهای کارکرد و مزایای مشمول، با مثال")
 document("guide", "راهنمای ساخت لیست بیمه با لیست‌یار", "آموزش قدم‌به‌قدم نصب، ساخت لیست بیمهٔ تأمین اجتماعی، ساخت فایل DSKKAR و DSKWOR، گزارش و پشتیبان")
 document("migrate", "انتقال اطلاعات از لیست‌دیسک به لیست‌یار", "انتقال کارگاه‌ها، بیمه‌شدگان و لیست‌های قبلی از لیست‌دیسک، فایل‌های DBF و کدگذاری ایران‌سیستم، بدون تایپ دوباره")
 document("faq", "پرسش‌های رایج لیست‌یار", "آیا لیست‌یار رسمی است؟ فایل در سامانه پذیرفته می‌شود؟ اطلاعات کجا ذخیره می‌شود؟ پاسخ پرسش‌های رایج")
@@ -126,15 +144,17 @@ document("privacy", "حریم خصوصی لیست‌یار | Privacy policy", "�
 document("companies", "نرم‌افزار لیست بیمه برای شرکت‌های بزرگ و پیمانکاران | لیست‌یار", "لیست بیمهٔ چند شرکت، شعبه و ردیف پیمان در یک برنامهٔ رایگان و آفلاین: ساخت یک‌جای فایل DSKKAR و DSKWOR، ورود از اکسل، ویرایش گروهی و کد باز")
 document("listdisk", "لیست‌دیسک (ListDisk): دانلود رسمی، فایل‌ها و جایگزین", "لیست‌دیسک یا ListDisk تأمین اجتماعی چیست، نسخهٔ رسمی را از کجا دانلود کنم، ListDisk.exe کجاست و فایل‌های DSKKAR00 و DSKWOR00 چه هستند")
 page("404.html", "صفحه پیدا نشد | لیست‌یار", "این صفحه در سایت لیست‌یار نیست.", f"""<main id="main" class="doc t-blue"><div class="band"><div class="w"><div class="band-title"><span class="tile"><svg class="fi"><use href="#f-ask"/></svg></span><h1>این صفحه پیدا نشد</h1></div><p class="lead">شاید نشانی اشتباه نوشته شده یا صفحه جابه‌جا شده است.</p></div></div>
-<div class="w next"><h2>یکی از این‌ها را می‌خواستید؟</h2><div class="tiles">{"".join(tile(t) for t in TOPICS)}</div><p><a class="b p" href="/">صفحهٔ اصلی</a></p></div></main>
+<div class="w next"><h2>یکی از این‌ها را می‌خواستید؟</h2><div class="tiles">{"".join(tile(t) for t in ("download", "guide", "migrate", "calculator", "faq", "companies"))}</div><p><a class="b p" href="/">صفحهٔ اصلی</a></p></div></main>
 """, [], listed=False)
 page("index.html", "لیست‌یار: جایگزین رایگان لیست‌دیسک (ListDisk) برای لیست بیمه",
      "دانلود رایگان لیست‌یار برای ویندوز: ساخت لیست حق بیمهٔ تأمین اجتماعی و فایل DSKKAR و DSKWOR، با انتقال اطلاعات از لیست‌دیسک (ListDisk) قدیمی",
-     (SITE / "home.html").read_text(encoding="utf-8").replace("{repo}", REPO).replace("{tiles}", "".join(tile(t) for t in ("guide", "migrate", "companies", "faq", "listdisk", "privacy"))),
+     (SITE / "home.html").read_text(encoding="utf-8").replace("{repo}", REPO).replace("{tiles}", "".join(tile(t) for t in ("guide", "migrate", "companies", "calculator", "faq", "listdisk"))),
      [{"@type": "WebSite", "name": "لیست‌یار", "alternateName": "ListYar", "url": "https://listdisk.ir/", "inLanguage": "fa"},
       {"@type": "SoftwareApplication", "name": "لیست‌یار", "alternateName": "ListYar", "url": "https://listdisk.ir/", "applicationCategory": "BusinessApplication",
        "operatingSystem": "Windows 10, Windows 11", "inLanguage": "fa", "isAccessibleForFree": True, "license": "https://opensource.org/license/mit",
-       "downloadUrl": f"{REPO}/releases/latest", "screenshot": "https://listdisk.ir/img/monthly-list.webp", "author": AUTHOR, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IRR"}}])
+       "downloadUrl": f"{REPO}/releases/latest", "screenshot": "https://listdisk.ir/img/monthly-list.webp", "author": AUTHOR, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IRR"}}], source="website/home.html")
 
-(SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                  + "".join(f"  <url><loc>{u}</loc></url>\n" for u in sorted(PAGES)) + "</urlset>\n", encoding="utf-8", newline="\n")
+ENTRIES = "".join(f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{day}</lastmod>\n"
+                  + "".join(f"    <image:image><image:loc>https://listdisk.ir{i}</image:loc></image:image>\n" for i in images) + "  </url>\n" for url, day, images in sorted(PAGES))
+(SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+                                  + ENTRIES + "</urlset>\n", encoding="utf-8", newline="\n")

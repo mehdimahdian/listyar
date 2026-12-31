@@ -97,3 +97,5 @@ header{background:#0d3a61}header a,header a:hover{color:#e8f1f9}header nav a:not
 .calc .c1{fill:#c2410c;background:#c2410c}.calc .c2{fill:#1f6fb2;background:#1f6fb2}.calc .c3{fill:#15803d;background:#15803d}@media(prefers-color-scheme:dark){.calc .c1{fill:#fdaf7b;background:#fdaf7b}.calc .c2{fill:#8cc4f2;background:#8cc4f2}.calc .c3{fill:#7bdb9a;background:#7bdb9a}}
 @media(max-width:1000px){.doc-grid{grid-template-columns:minmax(0,1fr)}.side{display:none}.doc .toc{display:block}.tiles{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.tiles{grid-template-columns:1fr}.card,.intro{padding:18px 16px}.band-title{gap:14px}.band .tile{width:56px;height:56px}.lead{font-size:17px}header nav a:not(.logo){padding:3px 8px;margin-inline:-5px}}
+.card .dl a{color:var(--ink);text-decoration:none}.card .tile .i{width:32px;height:32px;color:#fff;--mint:currentColor}.card .calc{padding:0;border:0;background:none}
+.dl .tile{color:#fff}

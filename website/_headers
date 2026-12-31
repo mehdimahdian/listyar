@@ -10,3 +10,6 @@
   Cache-Control: public, max-age=31536000, immutable
 /calc.js
   Cache-Control: public, max-age=31536000, immutable
+# The same site also answers on this address; only listdisk.ir belongs in search results.
+https://listdisk.mehdi-mahdian.workers.dev/*
+  X-Robots-Tag: noindex
