@@ -23,7 +23,7 @@ HEAD = """<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#17609c">
 <link rel="icon" href="/img/icon.png"><link rel="apple-touch-icon" href="/img/icon.png"><link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{data}</script></head><body><a class="skip" href="#main">رفتن به متن</a>
-<header><nav class="w" aria-label="اصلی"><a class="logo" href="/"><img src="/img/icon.png" width="36" height="36" alt="">لیست‌یار</a><a href="/#download">دانلود</a><a href="/guide">راهنما</a><a href="/migrate">انتقال از لیست‌دیسک</a><a href="/faq">پرسش‌ها</a><a href="{repo}">گیت‌هاب</a></nav></header>
+<header><nav class="w" aria-label="اصلی"><a class="logo" href="/"><img src="/img/icon.png" width="36" height="36" alt="">لیست‌یار</a><a href="/#download">دانلود</a><a href="/guide">راهنما</a><a href="/migrate">انتقال از لیست‌دیسک</a><a href="/#calculator">محاسبهٔ حق بیمه</a><a href="/faq">پرسش‌ها</a><a href="{repo}">گیت‌هاب</a></nav></header>
 """
 FOOT = """<footer><div class="w foot"><div><strong>لیست‌یار</strong><p>نرم‌افزار آزاد با مجوز MIT. مستقل است و به سازمان تأمین اجتماعی وابسته نیست. این سایت کوکی و آمارگیر ندارد.</p></div>
 <div><strong>برنامه</strong><p><a href="{repo}/releases">همهٔ نسخه‌ها در گیت‌هاب</a><br><a href="{repo}/issues">گزارش مشکل</a><br><a href="{repo}">کد برنامه</a></p></div>
