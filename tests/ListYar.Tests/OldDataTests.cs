@@ -19,6 +19,25 @@ public sealed class OldDataTests : IDisposable
     }
 
     [Fact]
+    public void StoreEditionBringsTheOrdinaryEditionsDataOnce()
+    {
+        string from = P("local"), to = P("profile");
+        Assert.False(Backups.CarryOver(from, to, "listyar.db"));
+        Directory.CreateDirectory(from);
+        using (var db = new Store(Path.Combine(from, "listyar.db")))
+        {
+            db.Save(new Workshop { Code = "0123456789", Name = "کارگاه نمونه", Employer = "شرکت" });
+            new Backups(Path.Combine(from, "Backups"), () => "").Create(db, "hand", out _);
+            // Still open on purpose: changes not yet merged into the main file must come along too.
+            Assert.True(Backups.CarryOver(from, to, "listyar.db"));
+        }
+        using (var db = new Store(Path.Combine(to, "listyar.db"))) Assert.Equal("کارگاه نمونه", Assert.Single(db.Workshops()).Name);
+        Assert.Single(Directory.GetFiles(Path.Combine(to, "Backups")));
+        Assert.True(File.Exists(Path.Combine(from, "listyar.db")));
+        Assert.False(Backups.CarryOver(from, to, "listyar.db"));
+    }
+
+    [Fact]
     public void ReadsTheDosVersionsFiveTables()
     {
         Fox("KAR_SPEC.DBF", "KAR_CODE:C10 KAR_NAME1:C30 KAR_MANG:C30 KAR_ADRS:C40", ["0123456789", "کارگاه نمونه", "شرکت آزمون", "تهران پلاک 12"]);

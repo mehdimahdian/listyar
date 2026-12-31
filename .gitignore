@@ -1,6 +1,7 @@
 bin/
 obj/
 dist/
+dist-store/
 .vs/
 *.user
 __pycache__/

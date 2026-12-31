@@ -52,6 +52,26 @@ public sealed class Backups(string folder, Func<string> secondFolder, int keep =
     private IEnumerable<string> Files() => Directory.Exists(Folder)
         ? Directory.GetFiles(Folder, "ListYar-*" + Extension).OrderDescending(StringComparer.Ordinal) : [];
 
+    /// <summary>First start of the Store edition: brings the data of the ordinary edition along. The old copy is left as it was.</summary>
+    public static bool CarryOver(string from, string to, string database)
+    {
+        var source = System.IO.Path.Combine(from, database); var target = System.IO.Path.Combine(to, database);
+        if (File.Exists(target) || !File.Exists(source) || BackupInfo.Read(source) is null) return false;
+        Directory.CreateDirectory(to);
+        var incoming = target + ".incoming";
+        File.Delete(incoming);
+        using (var old = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = source, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString()))
+        using (var copy = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = incoming, Pooling = false }.ToString())) { old.Open(); copy.Open(); old.BackupDatabase(copy); }
+        var backups = System.IO.Path.Combine(from, "Backups");
+        if (Directory.Exists(backups))
+        {
+            var folder = Directory.CreateDirectory(System.IO.Path.Combine(to, "Backups")).FullName;
+            foreach (var f in Directory.GetFiles(backups, "ListYar-*" + Extension)) File.Copy(f, System.IO.Path.Combine(folder, System.IO.Path.GetFileName(f)), true);
+        }
+        File.Move(incoming, target);
+        return true;
+    }
+
     public bool HasToday => Files().Any(f => System.IO.Path.GetFileName(f).StartsWith($"ListYar-{DateTime.Now:yyyyMMdd}"));
     public List<BackupInfo> List() => [.. Files().Select(BackupInfo.Read).OfType<BackupInfo>()];
 

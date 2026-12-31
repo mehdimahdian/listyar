@@ -9,8 +9,15 @@ public partial class App : Application
 {
     /// <summary>The portable edition ships a portable.txt beside the program and keeps its data there too.</summary>
     public static bool IsPortable { get; } = File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.txt"));
+    /// <summary>The Microsoft Store edition. Windows erases a Store app's AppData when it is removed, so its data lives in the user's own folder.</summary>
+    public static bool IsStore { get; } = InPackage();
+    private static readonly string LocalData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ListYar");
     public static string DataFolder { get; set; } = IsPortable ? Path.Combine(AppContext.BaseDirectory, "Data")
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ListYar");
+        : IsStore ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "ListYar") : LocalData;
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int GetCurrentPackageFullName(ref int length, char[]? name);
+    private static bool InPackage() { const int noPackage = 15700; var n = 0; return GetCurrentPackageFullName(ref n, null) != noPackage; }
     public static Store Db { get; set; } = null!;
     public static Backups Backups { get; private set; } = null!;
     private Mutex? _single;
@@ -82,7 +89,11 @@ public partial class App : Application
         };
         _single = new Mutex(true, @"Local\ListYar", out var first);
         if (!first) { Ui.Error("برنامه باز است", "برنامه همین حالا در یک پنجرهٔ دیگر باز است."); Shutdown(); return; }
-        try { OpenData(); }
+        try
+        {
+            if (IsStore) Core.Backups.CarryOver(LocalData, DataFolder, "listyar.db");
+            OpenData();
+        }
         catch (Exception x)
         {
             Ui.Error("اطلاعات برنامه باز نشد", $"{x.Message}\n\nنسخه‌های پشتیبان در این پوشه هستند:\n{Path.Combine(DataFolder, "Backups")}");
