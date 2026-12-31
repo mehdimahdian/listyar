@@ -16,3 +16,4 @@ Support.xml
 *.db
 *.db-*
 *.listyar
+.wrangler/
