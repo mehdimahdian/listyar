@@ -6,9 +6,9 @@
 
 **لیست حق بیمهٔ تأمین اجتماعی، ساده و سریع، روی رایانهٔ خودتان**
 
-جایگزین آزاد و امروزی برای برنامهٔ قدیمی «لیست‌دیسک»
+جایگزین آزاد و امروزی برای برنامهٔ قدیمی «لیست‌دیسک» (ListDisk)
 
-[سایت و دانلود](https://listdisk.ir) · [راهنمای کامل](docs/guide.md) · [انتقال از لیست‌دیسک](docs/migrate.md) · [پرسش‌های رایج](docs/faq.md) · [برای برنامه‌نویسان](docs/development.md)
+[سایت و دانلود](https://listdisk.ir) · [راهنمای کامل](docs/guide.md) · [انتقال از لیست‌دیسک](docs/migrate.md) · [لیست‌دیسک چیست؟](docs/listdisk.md) · [پرسش‌های رایج](docs/faq.md) · [برای برنامه‌نویسان](docs/development.md)
 
 <img src="docs/images/monthly-list.png" alt="صفحهٔ لیست ماهانه با جمع حق بیمه">
 
@@ -48,6 +48,10 @@
 
 </div>
 
+## دنبال خود لیست‌دیسک (ListDisk) هستید؟
+
+این مخزن برنامهٔ رسمی نیست. لیست‌دیسک رسمی را از [سایت تأمین اجتماعی](https://tamin.ir/News/item/116645) بگیرید. توضیح `ListDisk.exe`، `PrjList.exe` و فایل‌های `DSKKAR00.DBF` و `DSKWOR00.DBF` در [این صفحه](docs/listdisk.md) است.
+
 ## شروع در سه قدم
 
 ۱. برنامه را باز کنید و «شروع یک کارگاه جدید» یا «آوردن اطلاعات از لیست‌دیسک قدیمی» را بزنید.
@@ -76,4 +80,4 @@
 
 ---
 
-**English:** ListYar is a free, offline Windows app that prepares monthly insurance lists for Iran's Social Security Organization, replacing the legacy ListDisk program. It reads ListDisk databases and DBF files (including the Iran System encoding) and writes the same exports. It is unofficial. See [development](docs/development.md) and the [file format notes](docs/file-format.md).
+**English:** ListYar is a free, offline Windows app that prepares monthly insurance lists for Iran's Social Security Organization, replacing the legacy ListDisk program. It reads ListDisk databases and DBF files (including the Iran System encoding) and writes the same exports. It is unofficial; the original ListDisk is at [tamin.ir](https://tamin.ir/News/item/116645). See [development](docs/development.md) and the [file format notes](docs/file-format.md).

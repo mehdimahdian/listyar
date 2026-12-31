@@ -42,7 +42,7 @@ FOOT = """<svg class="skyline" viewBox="0 0 1440 190" preserveAspectRatio="xMidY
 <symbol id="f-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></symbol><symbol id="f-free" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></symbol><symbol id="f-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8.500v.1"/></symbol></defs></svg>
 <div class="w foot"><div class="brand"><p class="f-logo"><img src="/img/icon.png" width="52" height="52" alt="">لیست‌یار</p><p>لیست بیمهٔ هر ماه، ساده و رایگان؛ از کارگاه کوچک تا شرکت چند شعبه.</p><p><a class="f-get" href="/#download"><svg class="fi"><use href="#f-down"/></svg>دانلود رایگان</a></p></div>
 <nav aria-label="برنامه"><h2>برنامه</h2><a href="{repo}/releases"><svg class="fi"><use href="#f-box"/></svg>همهٔ نسخه‌ها</a><a href="{repo}/issues"><svg class="fi"><use href="#f-bug"/></svg>گزارش مشکل</a><a href="{repo}"><svg class="fi"><use href="#f-code"/></svg>کد برنامه</a></nav>
-<nav aria-label="آموزش"><h2>آموزش</h2><a href="/guide"><svg class="fi"><use href="#f-book"/></svg>راهنما</a><a href="/migrate"><svg class="fi"><use href="#f-move"/></svg>انتقال از لیست‌دیسک</a><a href="/faq"><svg class="fi"><use href="#f-ask"/></svg>پرسش‌ها</a><a href="/#calculator"><svg class="fi"><use href="#f-calc"/></svg>محاسبهٔ حق بیمه</a></nav>
+<nav aria-label="آموزش"><h2>آموزش</h2><a href="/guide"><svg class="fi"><use href="#f-book"/></svg>راهنما</a><a href="/migrate"><svg class="fi"><use href="#f-move"/></svg>انتقال از لیست‌دیسک</a><a href="/listdisk"><svg class="fi"><use href="#f-info"/></svg>لیست‌دیسک چیست؟</a><a href="/faq"><svg class="fi"><use href="#f-ask"/></svg>پرسش‌ها</a><a href="/#calculator"><svg class="fi"><use href="#f-calc"/></svg>محاسبهٔ حق بیمه</a></nav>
 <nav aria-label="سازنده"><h2>محمدمهدی مهدیان</h2><a rel="author" href="https://mahdian.net/"><svg class="fi"><use href="#f-web"/></svg>وب‌سایت شخصی</a><a rel="me" href="https://www.linkedin.com/in/mmahdian/"><svg class="fi"><use href="#f-in"/></svg>لینکدین</a><a rel="me" href="https://github.com/mehdimahdian"><svg class="fi"><use href="#f-git"/></svg>گیت‌هاب</a></nav></div>
 <ul class="w trust"><li><svg class="fi"><use href="#f-free"/></svg>نرم‌افزار آزاد با مجوز MIT</li><li><svg class="fi"><use href="#f-lock"/></svg>بدون کوکی و آمارگیر</li><li><svg class="fi"><use href="#f-info"/></svg>مستقل؛ وابسته به سازمان تأمین اجتماعی نیست</li></ul></footer></body></html>
 """.replace("{repo}", REPO)
@@ -60,13 +60,13 @@ def page(path, title, description, body, data):
 def document(name, title, description):
     text = (ROOT / "docs" / f"{name}.md").read_text(encoding="utf-8")
     text = re.sub(r"</?div[^>]*>", "", text)
-    text = re.sub(r"\]\((guide|faq|migrate)\.md\)", r"](/\1)", text)
+    text = re.sub(r"\]\((guide|faq|migrate|listdisk)\.md\)", r"](/\1)", text)
     md = markdown.Markdown(extensions=["tables", "sane_lists", "toc"], extension_configs={"toc": {"slugify": lambda s, _: re.sub(r"[^\w\u200c]+", "-", s).strip("-"), "toc_depth": "2-2"}})
     html = md.convert(text)
     html = re.sub(r'src="images/([\w-]+)\.png"', r'loading="lazy" src="/img/\1.webp"', html)
     data = [{"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "لیست‌یار", "item": "https://listdisk.ir/"}, {"@type": "ListItem", "position": 2, "name": title}]}]
-    if name == "faq":
+    if name in ("faq", "listdisk"):
         parts = re.findall(r"<h2[^>]*>(.*?)</h2>(.*?)(?=<h2|$)", html, re.S)
         data.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a.strip()}} for q, a in parts]})
     else:
@@ -77,8 +77,9 @@ def document(name, title, description):
 document("guide", "راهنمای ساخت لیست بیمه با لیست‌یار", "آموزش قدم‌به‌قدم نصب، ساخت لیست بیمهٔ تأمین اجتماعی، ساخت فایل DSKKAR و DSKWOR، گزارش و پشتیبان")
 document("migrate", "انتقال اطلاعات از لیست‌دیسک به لیست‌یار", "انتقال کارگاه‌ها، بیمه‌شدگان و لیست‌های قبلی از لیست‌دیسک، فایل‌های DBF و کدگذاری ایران‌سیستم، بدون تایپ دوباره")
 document("faq", "پرسش‌های رایج لیست‌یار", "آیا لیست‌یار رسمی است؟ فایل در سامانه پذیرفته می‌شود؟ اطلاعات کجا ذخیره می‌شود؟ پاسخ پرسش‌های رایج")
-page("index.html", "لیست‌یار: برنامهٔ رایگان لیست بیمه، جایگزین لیست‌دیسک",
-     "دانلود رایگان لیست‌یار برای ویندوز: ساخت لیست حق بیمهٔ تأمین اجتماعی و فایل DSKKAR و DSKWOR، با انتقال اطلاعات از لیست‌دیسک قدیمی",
+document("listdisk", "لیست‌دیسک (ListDisk): دانلود رسمی، فایل‌ها و جایگزین", "لیست‌دیسک یا ListDisk تأمین اجتماعی چیست، نسخهٔ رسمی را از کجا دانلود کنم، ListDisk.exe کجاست و فایل‌های DSKKAR00 و DSKWOR00 چه هستند")
+page("index.html", "لیست‌یار: جایگزین رایگان لیست‌دیسک (ListDisk) برای لیست بیمه",
+     "دانلود رایگان لیست‌یار برای ویندوز: ساخت لیست حق بیمهٔ تأمین اجتماعی و فایل DSKKAR و DSKWOR، با انتقال اطلاعات از لیست‌دیسک (ListDisk) قدیمی",
      (SITE / "home.html").read_text(encoding="utf-8").replace("{repo}", REPO),
      [{"@type": "WebSite", "name": "لیست‌یار", "alternateName": "ListYar", "url": "https://listdisk.ir/", "inLanguage": "fa"},
       {"@type": "SoftwareApplication", "name": "لیست‌یار", "alternateName": "ListYar", "url": "https://listdisk.ir/", "applicationCategory": "BusinessApplication",
