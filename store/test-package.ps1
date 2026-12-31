@@ -6,8 +6,8 @@ $msix = (Get-ChildItem "$root/dist-store/*.msix")[0].FullName
 New-Item -ItemType Directory "$root/dist-store/check" -Force | Out-Null
 $id = Get-Content "$root/store/identity.json" -Raw | ConvertFrom-Json
 $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $id.Publisher -CertStoreLocation Cert:\CurrentUser\My
-Export-Certificate $cert "$env:TEMP\t.cer" | Out-Null
-Import-Certificate "$env:TEMP\t.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+Export-Certificate -Cert $cert -FilePath "$env:TEMP\t.cer" | Out-Null
+Import-Certificate -FilePath "$env:TEMP\t.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 $sign = (Get-ChildItem "$env:USERPROFILE/.nuget/packages/microsoft.windows.sdk.buildtools/10.0.26100.4654/bin/*/x64/signtool.exe" | Select-Object -Last 1).FullName
 $signed = "$env:TEMP\signed.msix"; Copy-Item $msix $signed
 & $sign sign /fd SHA256 /sha1 $cert.Thumbprint $signed; if ($LASTEXITCODE) { throw 'Signing failed' }

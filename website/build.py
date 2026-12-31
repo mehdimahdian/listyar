@@ -64,6 +64,7 @@ def document(name, title, description):
     md = markdown.Markdown(extensions=["tables", "sane_lists", "toc"], extension_configs={"toc": {"slugify": lambda s, _: re.sub(r"[^\w\u200c]+", "-", s).strip("-"), "toc_depth": "2-2"}})
     html = md.convert(text)
     html = re.sub(r'src="images/([\w-]+)\.png"', r'loading="lazy" src="/img/\1.webp"', html)
+    html = re.sub(r"(<h2[^>]*>[^<]*in English</h2>.*)", r'<div lang="en" dir="ltr">\1</div>', html, flags=re.S)
     data = [{"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "لیست‌یار", "item": "https://listdisk.ir/"}, {"@type": "ListItem", "position": 2, "name": title}]}]
     if name in ("faq", "listdisk", "companies"):
